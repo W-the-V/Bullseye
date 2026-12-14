@@ -10,7 +10,7 @@ RUN dotnet restore src/Bullseye.Web
 COPY src/ src/
 RUN dotnet publish src/Bullseye.Web -c Release --no-restore -o /app -p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine
 # Currency and date formats need ICU, which the Alpine image leaves out.
 RUN apk add --no-cache icu-libs
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
