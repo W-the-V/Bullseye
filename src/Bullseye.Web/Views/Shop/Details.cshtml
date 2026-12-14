@@ -1,0 +1,138 @@
+@model ProductPage
+@inject SiteLinks Links
+@inject DeliveryEstimate Delivery
+@{
+    var product = Model.Product;
+    ViewData["Title"] = product.Name;
+    ViewData["Description"] = product.ShortDescription;
+    ViewData["Canonical"] = $"/shop/{product.Slug}";
+    var max = Math.Min(product.StockQuantity, Cart.MaxQuantityPerLine);
+    var selected = product.Variants.FirstOrDefault(v => v.Id == Model.SelectedOption && v.StockQuantity > 0);
+    var photoAlts = Model.Images.Select((url, i) => i == 0 ? $"Illustration of {product.Name}" : $"{product.Name}, picture {i + 1}").ToList();
+}
+<div class="container-xl section">
+    <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/shop">Shop</a></li>
+            <li class="breadcrumb-item"><a href="/shop?category=@product.Category.Slug">@product.Category.Name</a></li>
+        </ol>
+    </nav>
+    <div class="product-layout">
+        <div class="gallery">
+            <div class="product-image"><img id="main-image" src="@product.ImageUrl" alt="Illustration of @product.Name" width="400" height="400"></div>
+            @if (Model.Images.Count > 1)
+            {
+                <ul class="thumbs">
+                    @for (var i = 0; i < Model.Images.Count; i++)
+                    {
+                        <li><a href="@Model.Images[i]" data-thumb aria-current="@(i == 0 ? "true" : null)"><img src="@Model.Images[i]" alt="@photoAlts[i]" width="72" height="72"></a></li>
+                    }
+                </ul>
+            }
+        </div>
+        <div>
+            <p class="product-brand">@product.Brand</p>
+            <h1>@product.Name</h1>
+            @if (product.RatingCount > 0)
+            {
+                <p><a class="rating-link" href="#reviews"><partial name="_Stars" model="product.AverageRating" /> @product.AverageRating.ToString("0.0") from @product.RatingCount @(product.RatingCount == 1 ? "review" : "reviews")</a></p>
+            }
+            <p class="lead">@product.ShortDescription</p>
+            <p class="product-price" id="option-price"><partial name="_Price" model="product" /></p>
+            @if (product.StockQuantity == 0)
+            {
+                <p class="stock stock-none">Out of stock</p>
+                <partial name="_NotifyButton" model="(product, Model.IsNotified)" />
+            }
+            else
+            {
+                <p class="stock" id="option-stock">@(product.StockQuantity <= 5 ? $"Only {product.StockQuantity} left" : "In stock")</p>
+                <form class="buy" asp-controller="Cart" asp-action="Add" method="post" data-add-to-cart>
+                    <input type="hidden" name="productId" value="@product.Id">
+                    @if (product.Variants.Count > 0)
+                    {
+                        <div class="buy-option">
+                            <label class="form-label" for="variantId">Option</label>
+                            <select class="form-select form-select-lg" id="variantId" name="variantId" required data-option-price="#option-price" data-option-stock="#option-stock">
+                                <option value="">Choose</option>
+                                <partial name="_VariantOptions" model="(product, selected?.Id)" />
+                            </select>
+                        </div>
+                    }
+                    <label class="buy-quantity" for="quantity">Quantity</label>
+                    <input class="form-control form-control-lg" id="quantity" data-limit="@Cart.MaxQuantityPerLine" type="number" name="quantity" value="1" min="1" max="@max" required>
+                    <button class="btn btn-primary btn-lg" type="submit">Add to cart</button>
+                </form>
+            }
+            <div class="product-actions">
+                <partial name="_WishButton" model="(product, true)" />
+                <partial name="_CompareButton" model="(product, true)" />
+                @if (product.Bow is not null || product.Arrow is not null)
+                {
+                    <a class="btn btn-outline-dark" href="/bow-builder?@(product.Bow is null ? "arrow" : "bow")=@product.Id"><i class="bi bi-badge-3d" aria-hidden="true"></i>See it in 3D</a>
+                }
+            </div>
+            <ul class="promises">
+                <li><i class="bi bi-truck" aria-hidden="true"></i>Arrives @Delivery.Describe(DateTime.UtcNow)</li>
+                <li><i class="bi bi-box-seam" aria-hidden="true"></i>Free shipping on orders over @Model.FreeShippingThreshold.ToString("C0")</li>
+                <li><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Return within @ReturnRequest.Window.Days days</li>
+                @if (product.Bow is not null)
+                {
+                    <li><i class="bi bi-search" aria-hidden="true"></i><a href="/tools/arrow-finder?DrawWeight=@product.Bow.DrawWeight&ArrowLength=29&PointWeight=100">Find arrows that suit this bow</a></li>
+                }
+            </ul>
+            <h2>About this product</h2>
+            <p>@product.Description</p>
+            <h2>Specifications</h2>
+            <table class="table spec-table">
+                <tbody>
+                    @if (product.SkillLevel != SkillLevel.Any)
+                    {
+                        <tr><th scope="row">Skill level</th><td>@product.SkillLevel</td></tr>
+                    }
+                    @foreach (var (label, value) in product.ParseSpecifications())
+                    {
+                        <tr><th scope="row">@label</th><td>@value</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @foreach (var bundle in Model.Bundles)
+    {
+        <partial name="_Bundle" model="bundle" />
+    }
+    @if (Model.BoughtTogether.Count > 0)
+    {
+        <section class="mt-5" aria-labelledby="together-title">
+            <h2 id="together-title">Often bought together</h2>
+            <div class="product-grid">
+                @foreach (var other in Model.BoughtTogether)
+                {
+                    <partial name="_ProductCard" model="other" />
+                }
+            </div>
+        </section>
+    }
+    <partial name="_Reviews" model="Model.Reviews" />
+    @if (Model.Related.Count > 0)
+    {
+        <section class="mt-5" aria-labelledby="related-title">
+            <h2 id="related-title">More in @product.Category.Name</h2>
+            <div class="product-grid">
+                @foreach (var related in Model.Related)
+                {
+                    <partial name="_ProductCard" model="related" />
+                }
+            </div>
+        </section>
+    }
+    <partial name="_Viewed" model="Model.Viewed" />
+</div>
+<script type="application/ld+json">@Json.Serialize(StructuredData.For(product, Links))</script>
+@section Scripts {
+    @if (Model.Reviews is { ViewerId: not null, Own: null })
+    {
+        <partial name="_ValidationScriptsPartial" />
+    }
+}

@@ -1,0 +1,21 @@
+@model IReadOnlyList<Booking>
+@{ ViewData["Title"] = "Appointments, admin"; }
+<h1>Workshop appointments</h1>
+@if (Model.Count == 0)
+{
+    <div class="empty"><h2>No appointments</h2></div>
+}
+@foreach (var day in Model.GroupBy(b => b.Day))
+{
+    <h2 class="mt-4">@day.Key.ToString("dddd, MMMM d")</h2>
+    <ul class="order-list">
+        @foreach (var booking in day)
+        {
+            <li class="booking">
+                <strong>@BookingService.FormatHour(booking.Hour)</strong>
+                <div><span>@BookingService.Services[booking.Service].Name for @booking.User.FirstName @booking.User.LastName, @booking.User.Email</span><small class="text-break">@booking.Notes</small></div>
+                <form asp-action="Cancel" asp-route-id="@booking.Id" method="post" data-confirm="Cancel this appointment?"><button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button></form>
+            </li>
+        }
+    </ul>
+}

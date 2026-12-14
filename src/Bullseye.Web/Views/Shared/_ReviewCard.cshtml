@@ -1,0 +1,97 @@
+@model ReviewCard
+@{
+    var (review, up, down, mine, verified) = Model.Item;
+    var votes = new[] { (Choice: VoteChoice.Up, Icon: "bi-hand-thumbs-up", Label: "Thumbs up", Count: up), (Choice: VoteChoice.Down, Icon: "bi-hand-thumbs-down", Label: "Thumbs down", Count: down) };
+}
+<article class="review" id="review-@review.Id">
+    <header>
+        @if (Model.ShowProduct)
+        {
+            <img src="@review.Product.ImageUrl" alt="" width="56" height="56" loading="lazy">
+            <div>
+                @if (review.Product.IsActive)
+                {
+                    <a class="fw-bold" href="/shop/@review.Product.Slug">@review.Product.Name</a>
+                }
+                else
+                {
+                    <span class="fw-bold">@review.Product.Name</span>
+                }
+                <span class="review-date">@review.CreatedAt.ToString("MMMM d, yyyy")@(review.EditedAt is null ? "" : ", edited")</span>
+            </div>
+        }
+        else
+        {
+            <img class="avatar" src="@Avatars.Url(review.User.Avatar)" alt="" width="44" height="44" loading="lazy">
+            <div>
+                <span class="fw-bold">@review.User.PublicName@(Model.IsOwn ? " (you)" : "")</span>
+                <span class="review-date">@review.CreatedAt.ToString("MMMM d, yyyy")@(review.EditedAt is null ? "" : ", edited")</span>
+            </div>
+        }
+    </header>
+    <p class="review-rating">
+        <partial name="_Stars" model="(double)review.Rating" />
+        @if (verified)
+        {
+            <span class="verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Verified purchase</span>
+        }
+    </p>
+    <h3>@review.Title</h3>
+    <p class="review-body">@review.Body</p>
+    @if (review.Photos.Count > 0)
+    {
+        <ul class="review-photos">
+            @foreach (var photo in review.Photos)
+            {
+                <li><a href="@photo.Url" data-photo><img src="@photo.Url" alt="Photo by @review.User.PublicName. Open it larger." width="@photo.Width" height="@photo.Height" loading="lazy"></a></li>
+            }
+        </ul>
+    }
+    <footer>
+        @if (Model.IsOwn)
+        {
+            @foreach (var vote in votes)
+            {
+                <span class="vote-count"><i class="bi @vote.Icon" aria-hidden="true"></i><span class="visually-hidden">@vote.Label:</span> @vote.Count</span>
+            }
+            <a class="btn btn-sm btn-outline-dark" asp-area="" asp-controller="Reviews" asp-action="Edit" asp-route-id="@review.Id" asp-route-returnUrl="@Model.ReturnUrl">Edit</a>
+        }
+        else if (Model.ViewerId is null)
+        {
+            @foreach (var vote in votes)
+            {
+                <a class="vote" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" title="Sign in to vote" rel="nofollow"><i class="bi @vote.Icon" aria-hidden="true"></i><span class="visually-hidden">Sign in to vote. @vote.Label:</span> @vote.Count</a>
+            }
+        }
+        else
+        {
+            <form asp-area="" asp-controller="Reviews" asp-action="Vote" asp-route-id="@review.Id" method="post" data-vote>
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                @foreach (var vote in votes)
+                {
+                    @* Pressing the chosen thumb again takes the vote back. *@
+                    <button class="vote" type="submit" name="choice" value="@(mine == vote.Choice ? VoteChoice.None : vote.Choice)" data-choice="@vote.Choice" aria-pressed="@(mine == vote.Choice ? "true" : "false")"><i class="bi @vote.Icon" aria-hidden="true"></i><span class="visually-hidden">@vote.Label:</span> <span data-votes>@vote.Count</span></button>
+                }
+            </form>
+        }
+        @if (Model.IsOwn || Model.IsAdmin)
+        {
+            <form asp-area="" asp-controller="Reviews" asp-action="Delete" asp-route-id="@review.Id" method="post" data-confirm="Delete this review? This cannot be undone.">
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+            </form>
+        }
+        @if (Model is { IsOwn: false, ViewerId: not null, IsAdmin: false })
+        {
+            <details class="report">
+                <summary>Report</summary>
+                <form asp-area="" asp-controller="Reviews" asp-action="Report" asp-route-id="@review.Id" method="post" data-submit-once>
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                    <label class="form-label" for="reason-@review.Id">What is wrong with this review?</label>
+                    <input class="form-control" id="reason-@review.Id" name="reason" minlength="3" maxlength="300" required>
+                    <button class="btn btn-dark btn-sm" type="submit">Send</button>
+                </form>
+            </details>
+        }
+    </footer>
+</article>

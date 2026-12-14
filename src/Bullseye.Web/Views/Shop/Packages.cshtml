@@ -1,0 +1,19 @@
+@model IReadOnlyList<Bundle>
+@{
+    ViewData["Title"] = "Packages";
+    ViewData["Description"] = "Products that go together, for less than they cost one by one.";
+}
+<div class="container-xl section">
+    <div class="page-head">
+        <h1>Packages</h1>
+        <p>Products that go together, for less than they cost one by one.</p>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty"><h2>No packages right now</h2><a class="btn btn-primary" href="/shop">Browse the shop</a></div>
+    }
+    @foreach (var bundle in Model)
+    {
+        <partial name="_Bundle" model="bundle" />
+    }
+</div>

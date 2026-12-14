@@ -1,0 +1,54 @@
+@using Bullseye.Web.Options
+@model ShopOptions
+@{
+    ViewData["Title"] = "Help";
+    ViewData["Description"] = "Shipping, returns, payment, your account and your data at Bullseye.";
+    var shipping = $"Shipping costs {Model.FlatShippingRate:C}, and nothing on orders of {Model.FreeShippingThreshold:C0} or more. The order page shows where your order is.";
+}
+<div class="container-xl section help">
+    <h1>Help</h1>
+    <nav aria-label="On this page">
+        <ul class="help-links">
+            <li><a href="#orders">Orders and shipping</a></li>
+            <li><a href="#returns">Returns</a></li>
+            <li><a href="#payment">Payment</a></li>
+            <li><a href="#account">Your account</a></li>
+            <li><a href="#privacy">Privacy</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+    <section id="orders">
+        <h2>Orders and shipping</h2>
+        <details open><summary>What does shipping cost?</summary><p>@shipping</p></details>
+        <details><summary>Will something really arrive?</summary><p>No. This is a demo store: nothing is charged and nothing is sent. Please do not enter a real address if you would rather not.</p></details>
+        <details><summary>Can I change or cancel an order?</summary><p>You can cancel an order on its page until we start packing it. The full amount goes back to your balance. To change an order, cancel it and order again.</p></details>
+        <details><summary>Do I need an account?</summary><p>No. Choose to check out as a guest. Your confirmation email has a link to the order. If you sign up later with the same email, your guest orders move to your account.</p></details>
+    </section>
+    <section id="returns">
+        <h2>Returns</h2>
+        <details open><summary>How long do I have?</summary><p>@ReturnRequest.Window.Days days from delivery. Open the order, choose “Return items”, and tell us what is coming back and why.</p></details>
+        <details><summary>How much do I get back?</summary><p>What you paid for those items, with tax and after any discount. Shipping is not refunded. The amount goes to your balance once the return is approved.</p></details>
+    </section>
+    <section id="payment">
+        <h2>Payment</h2>
+        <details open><summary>What are @StoreCurrency.Name?</summary><p>Play money for this store. New customers start with @Model.StartingBalance.ToString("C0"), and you can add more on the <a href="/wallet">balance page</a> for free. They have no value outside this site.</p></details>
+        <details><summary>How do discount codes work?</summary><p>Enter one code in the cart. Packages already have their discount, and a code comes off what is left.</p></details>
+        <details><summary>How do gift cards work?</summary><p>Buy one from your balance on the <a href="/gift-cards">gift cards page</a>, and give the code to anyone with an account. It can be used once.</p></details>
+    </section>
+    <section id="account">
+        <h2>Your account</h2>
+        <details open><summary>I forgot my password</summary><p><a href="/account/forgot-password">Ask for a new one</a>. We email you a link that works for two hours.</p></details>
+        <details><summary>How do I protect my account?</summary><p>Turn on two-step sign-in under <a href="/account/security">Sign-in security</a>. You then need a code from your phone as well as your password.</p></details>
+        <details><summary>What is a demo account?</summary><p>A ready-made account for looking around, without signing up. It is yours alone, and it is deleted after @DemoService.Lifetime.TotalHours hours.</p></details>
+    </section>
+    <section id="privacy">
+        <h2>Privacy</h2>
+        <details open><summary>What do you store?</summary><p>What you enter: your profile, addresses, orders, reviews and their photos, appointments and scores. Location data is removed from photos. There is no advertising and no tracking, and nothing is shared with anyone.</p></details>
+        <details><summary>Which cookies are used?</summary><p>Only ones the store needs: to keep you signed in, to remember your cart, the products you compared and looked at, and to protect forms. That is why there is no cookie banner.</p></details>
+        <details><summary>How do I get or delete my data?</summary><p>Download or delete everything under <a href="/account/data">Your data</a>. Orders stay in our books without your name and address.</p></details>
+    </section>
+    <section id="contact">
+        <h2>Contact</h2>
+        <p>There is no customer service behind a demo store. To reach the person who built it, use the links on the <a href="/about">About page</a>.</p>
+    </section>
+</div>

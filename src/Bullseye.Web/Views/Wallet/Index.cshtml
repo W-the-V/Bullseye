@@ -1,0 +1,81 @@
+@model WalletPage
+@{ ViewData["Title"] = "Your balance"; Layout = "_AccountLayout"; }
+    <div class="page-head">
+        <h1>Your balance</h1>
+        <p>@StoreCurrency.Name are play money for this demo store. They cost nothing and are worth nothing.</p>
+    </div>
+    <div class="wallet">
+        <div class="wallet-balance">
+            <span>Balance</span>
+            <strong>@StoreCurrency.Format(Model.Balance)</strong>
+            @if (Model.ReturnUrl is not null)
+            {
+                <a class="btn btn-outline-light" href="@Model.ReturnUrl">Go back</a>
+            }
+        </div>
+        <section aria-labelledby="add-title">
+            <h2 id="add-title">Add funds</h2>
+            <form class="wallet-presets" asp-action="Add" method="post" data-submit-once>
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                @foreach (var amount in new[] { 100, 500, 1000, 2500 })
+                {
+                    <button class="btn btn-outline-dark" type="submit" name="amount" value="@amount">Add @amount.ToString("C0")</button>
+                }
+            </form>
+            <form asp-action="Add" method="post" data-submit-once>
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                <label class="form-label" for="amount">Another amount</label>
+                <div class="input-group">
+                    <span class="input-group-text">@StoreCurrency.Symbol</span>
+                    <input class="form-control" id="amount" name="amount" type="number" min="0.01" max="@Wallet.MaxBalance" step="0.01" inputmode="decimal" required>
+                    <button class="btn btn-primary" type="submit">Add</button>
+                </div>
+            </form>
+        </section>
+        <section aria-labelledby="set-title">
+            <h2 id="set-title">Edit balance</h2>
+            <form asp-action="Set" method="post" data-submit-once>
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                <input type="hidden" name="expectedBalance" value="@Model.Balance">
+                <label class="form-label" for="balance">New balance</label>
+                <div class="input-group">
+                    <span class="input-group-text">@StoreCurrency.Symbol</span>
+                    <input class="form-control" id="balance" name="balance" type="number" min="0" max="@Wallet.MaxBalance" step="0.01" inputmode="decimal" value="@Model.Balance.ToString("0.00")" required>
+                    <button class="btn btn-dark" type="submit">Save</button>
+                </div>
+            </form>
+        </section>
+    </div>
+    <h2 class="mt-5">History</h2>
+    <div class="table-responsive">
+        <table class="table wallet-history">
+            <thead><tr><th scope="col">Date</th><th scope="col">What</th><th scope="col" class="text-end">Amount</th><th scope="col" class="text-end">Balance</th></tr></thead>
+            <tbody>
+                @foreach (var entry in Model.History.Items)
+                {
+                    <tr>
+                        <td>@entry.CreatedAt.ToString("MMM d, yyyy")</td>
+                        <td>
+                            @(entry.Type switch
+                            {
+                                WalletTransactionType.Welcome => "Welcome gift",
+                                WalletTransactionType.Added => "Funds added",
+                                WalletTransactionType.Adjusted => "Balance edited",
+                                WalletTransactionType.Purchase => "Order",
+                                WalletTransactionType.GiftCardBought => "Gift card bought",
+                                WalletTransactionType.GiftCardRedeemed => "Gift card used",
+                                _ => "Refund for order",
+                            })
+                            @if (entry.OrderNumber is not null)
+                            {
+                                <a asp-controller="Orders" asp-action="Details" asp-route-orderNumber="@entry.OrderNumber">@entry.OrderNumber</a>
+                            }
+                        </td>
+                        <td class="text-end">@(entry.Amount > 0 ? "+" : "")@StoreCurrency.Format(entry.Amount)</td>
+                        <td class="text-end">@StoreCurrency.Format(entry.BalanceAfter)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_PrevNext" model='(Model.History.Page, Model.History.TotalPages, (Func<int, string>)(p => $"/wallet?p={p}"))' />

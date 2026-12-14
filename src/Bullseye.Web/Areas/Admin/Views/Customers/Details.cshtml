@@ -1,0 +1,40 @@
+@model CustomerPage
+@{
+    var customer = Model.Customer;
+    ViewData["Title"] = $"{customer.Name}, admin";
+}
+<nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-kind="@customer.Kind">Customers</a></li>
+    </ol>
+</nav>
+<div class="page-head">
+    <h1>@customer.Name</h1>
+    <p>@customer.Email, @(customer.Kind switch { CustomerKind.Guest => "guest", CustomerKind.Demo => "demo visitor", _ => customer.IsConfirmed ? "confirmed account" : "account not confirmed yet" }) since @customer.JoinedAt.ToString("MMMM d, yyyy")</p>
+</div>
+<dl class="stats">
+    <div><dt>Orders</dt><dd>@customer.Orders</dd></div>
+    <div><dt>Spent, after refunds</dt><dd>@customer.Spent.ToString("C")</dd></div>
+    <div><dt>Balance</dt><dd>@(Model.Balance?.ToString("C") ?? "–")</dd></div>
+    <div><dt>Reviews</dt><dd>@Model.Reviews</dd></div>
+    <div><dt>Two-step sign-in</dt><dd>@(customer.HasTwoFactor ? "On" : "Off")</dd></div>
+</dl>
+@if (customer.HasTwoFactor && customer.Id != User.FindUserId())
+{
+    <form asp-action="TurnOffTwoFactor" asp-route-id="@customer.Id" method="post" data-confirm="Turn off two-step sign-in for this customer? Do this only when you are sure who is asking.">
+        <button class="btn btn-outline-danger mb-4" type="submit">Turn off two-step sign-in</button>
+    </form>
+}
+<h2>Orders</h2>
+@if (Model.Orders.Count == 0)
+{
+    <p>No orders yet.</p>
+}
+else
+{
+    <partial name="_OrderTable" model="Model.Orders" />
+    @if (Model.Orders.Count == 50)
+    {
+        <p>These are the 50 newest. <a asp-controller="Orders" asp-action="Index" asp-route-q="@customer.Email">Show all</a></p>
+    }
+}

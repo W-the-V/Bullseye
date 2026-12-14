@@ -1,0 +1,28 @@
+@model (int ProductId, ProductVariant? Option, OptionForm? Draft)
+@{
+    var option = Model.Option;
+    var draft = Model.Draft ?? (option is null ? new OptionForm { IsActive = true } : new OptionForm
+    {
+        Name = option.Name, PriceDifference = option.PriceDifference, StockQuantity = option.StockQuantity, ExpectedStock = option.StockQuantity,
+        DrawWeight = option.DrawWeight, Spine = option.Spine, SortOrder = option.SortOrder, IsActive = option.IsActive,
+    });
+    var key = option?.Id.ToString() ?? "new";
+    var fields = new[]
+    {
+        (Name: "PriceDifference", Label: "Price difference", Value: draft.PriceDifference.ToString("0.00"), Step: "0.01"),
+        (Name: "StockQuantity", Label: "In stock", Value: draft.StockQuantity.ToString(), Step: "1"),
+        (Name: "DrawWeight", Label: "Draw weight (lb)", Value: draft.DrawWeight?.ToString() ?? "", Step: "1"),
+        (Name: "Spine", Label: "Spine", Value: draft.Spine?.ToString() ?? "", Step: "1"),
+        (Name: "SortOrder", Label: "Position", Value: draft.SortOrder.ToString(), Step: "1"),
+    };
+}
+<form class="option-row" asp-action="Save" asp-route-id="@Model.ProductId" asp-route-option="@option?.Id" method="post" data-submit-once>
+    <input type="hidden" name="ExpectedStock" value="@draft.ExpectedStock">
+    <div class="option-name"><label class="form-label" for="name-@key">Name</label><input class="form-control" id="name-@key" name="Name" value="@draft.Name" maxlength="60" required></div>
+    @foreach (var field in fields)
+    {
+        <div><label class="form-label" for="@field.Name-@key">@field.Label</label><input class="form-control" id="@field.Name-@key" name="@field.Name" type="number" min="0" step="@field.Step" value="@field.Value" required="@(field.Name is not ("DrawWeight" or "Spine"))"></div>
+    }
+    <label class="form-check"><input class="form-check-input" type="checkbox" name="IsActive" value="true" checked="@draft.IsActive"> On offer</label>
+    <button class="btn btn-dark" type="submit">@(option is null ? "Add" : "Save")</button>
+</form>

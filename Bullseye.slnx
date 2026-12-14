@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bullseye.Web/Bullseye.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bullseye.BrowserTests/Bullseye.BrowserTests.csproj" />
+    <Project Path="tests/Bullseye.IntegrationTests/Bullseye.IntegrationTests.csproj" />
+    <Project Path="tests/Bullseye.UnitTests/Bullseye.UnitTests.csproj" />
+  </Folder>
+</Solution>

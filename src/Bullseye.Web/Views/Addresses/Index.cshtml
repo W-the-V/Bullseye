@@ -1,0 +1,30 @@
+@model IReadOnlyList<SavedAddress>
+@{ ViewData["Title"] = "Addresses"; Layout = "_AccountLayout"; }
+<div class="section-head">
+    <h1>Addresses</h1>
+    <a class="btn btn-primary" asp-action="Create">Add an address</a>
+</div>
+@if (Model.Count == 0)
+{
+    <div class="empty"><h2>No saved addresses</h2><p>Save one here, or tick the box at checkout.</p></div>
+}
+<ul class="tiles">
+    @foreach (var saved in Model)
+    {
+        <li>
+            <address>
+                <strong>@saved.Address.FullName</strong>@(saved.IsDefault ? " (default)" : "")<br>
+                @saved.Address.Line1<br>
+                @if (!string.IsNullOrEmpty(saved.Address.Line2))
+                {
+                    @saved.Address.Line2<br>
+                }
+                @saved.Address.City, @saved.Address.State @saved.Address.PostalCode
+            </address>
+            <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-dark" asp-action="Edit" asp-route-id="@saved.Id" aria-label="Edit @saved.Address.Line1">Edit</a>
+                <form asp-action="Delete" asp-route-id="@saved.Id" method="post" data-confirm="Delete this address?"><button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete @saved.Address.Line1">Delete</button></form>
+            </div>
+        </li>
+    }
+</ul>

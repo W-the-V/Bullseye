@@ -1,0 +1,45 @@
+@model Product
+<article class="product-card">
+    <div class="card-tools">
+        <partial name="_WishButton" model="(Model, false)" />
+        <partial name="_CompareButton" model="(Model, false)" />
+    </div>
+    <a class="product-card-image" asp-area="" asp-controller="Shop" asp-action="Details" asp-route-slug="@Model.Slug" tabindex="-1" aria-hidden="true">
+        <img src="@Model.ImageUrl" alt="" loading="lazy" width="400" height="400">
+        @if (Model.StockQuantity == 0)
+        {
+            <span class="tag">Out of stock</span>
+        }
+        else if (Model.IsOnSale)
+        {
+            <span class="tag tag-sale">Sale</span>
+        }
+    </a>
+    <div class="product-card-body">
+        <p class="product-brand">@Model.Brand</p>
+        <h3><a asp-area="" asp-controller="Shop" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Name</a></h3>
+        @* The tag on the image sits in a link hidden from screen readers. The price already says "was". *@
+        @if (Model.StockQuantity == 0)
+        {
+            <span class="visually-hidden">Out of stock</span>
+        }
+        @if (Model.RatingCount > 0)
+        {
+            <p class="card-rating"><partial name="_Stars" model="Model.AverageRating" /> <span aria-hidden="true">(@Model.RatingCount)</span><span class="visually-hidden">from @Model.RatingCount reviews</span></p>
+        }
+        <div class="product-card-foot">
+            <partial name="_Price" model="Model" />
+            @if (Model.StockQuantity > 0 && Model.Variants.Count > 0)
+            {
+                <a class="btn btn-outline-dark btn-sm" asp-area="" asp-controller="Shop" asp-action="Details" asp-route-slug="@Model.Slug" aria-label="Choose options for @Model.Name">Options</a>
+            }
+            else if (Model.StockQuantity > 0)
+            {
+                <form asp-area="" asp-controller="Cart" asp-action="Add" method="post" data-add-to-cart>
+                    <input type="hidden" name="productId" value="@Model.Id">
+                    <button class="btn btn-dark btn-sm" type="submit" aria-label="Add @Model.Name to cart">Add</button>
+                </form>
+            }
+        </div>
+    </div>
+</article>

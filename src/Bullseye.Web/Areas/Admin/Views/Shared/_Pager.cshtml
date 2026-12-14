@@ -1,0 +1,21 @@
+@model (int Page, int TotalPages)
+@{
+    @* The links keep the filters of the current address. *@
+    Dictionary<string, string?> Route(int page) => Context.Request.Query
+        .Where(q => q.Key != "p").ToDictionary(q => q.Key, q => (string?)q.Value.ToString())
+        .Append(new("p", page.ToString())).ToDictionary();
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="d-flex justify-content-between align-items-center" aria-label="Pages">
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-outline-dark" asp-action="Index" asp-all-route-data="Route(Model.Page - 1)">Previous</a>
+        }
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="btn btn-outline-dark" asp-action="Index" asp-all-route-data="Route(Model.Page + 1)">Next</a>
+        }
+    </nav>
+}

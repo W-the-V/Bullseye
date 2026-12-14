@@ -1,0 +1,14 @@
+@model RoundForm
+@{ ViewData["Title"] = "New session"; Layout = "_AccountLayout"; }
+<h1>New session</h1>
+<form class="row g-3 narrow" asp-action="Create" method="post" data-submit-once>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="col-sm-7"><label class="form-label" asp-for="Name"></label><input class="form-control" asp-for="Name"><span asp-validation-for="Name"></span></div>
+    <div class="col-sm-5"><label class="form-label" asp-for="Day"></label><input class="form-control" asp-for="Day" type="date" data-today='@(ViewData.ModelState.Count == 0 ? "" : null)'><span asp-validation-for="Day"></span></div>
+    <div class="col-sm-6"><label class="form-label" asp-for="Distance"></label><input class="form-control" asp-for="Distance"><span asp-validation-for="Distance"></span></div>
+    <div class="col-sm-6"><label class="form-label" asp-for="FaceSize"></label><select class="form-select" asp-for="FaceSize" asp-items='new[] { 40, 60, 80, 122 }.Select(s => new SelectListItem(s + " cm", s.ToString()))'></select><span asp-validation-for="FaceSize"></span></div>
+    <div class="col-sm-6"><label class="form-label" asp-for="ArrowsPerEnd"></label><input class="form-control" asp-for="ArrowsPerEnd"><span asp-validation-for="ArrowsPerEnd"></span></div>
+    <div class="col-sm-6"><label class="form-label" asp-for="EndCount"></label><input class="form-control" asp-for="EndCount"><span asp-validation-for="EndCount"></span></div>
+    <div class="col-12"><button class="btn btn-primary" type="submit">Start</button> <a class="btn btn-link" asp-action="Index">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

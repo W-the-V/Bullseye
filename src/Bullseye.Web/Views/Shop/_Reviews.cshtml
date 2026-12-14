@@ -1,0 +1,80 @@
+@model ReviewSection
+@{
+    var product = Model.Product;
+    var signIn = Url.Action("Login", "Account", new { returnUrl = $"/shop/{product.Slug}#reviews" });
+}
+<section class="reviews" id="reviews" aria-labelledby="reviews-title">
+    <div class="reviews-side">
+        <h2 id="reviews-title">Reviews</h2>
+        @if (product.RatingCount > 0)
+        {
+            <p class="rating-summary">
+                <strong>@product.AverageRating.ToString("0.0")</strong>
+                <partial name="_Stars" model="product.AverageRating" />
+                <span>@product.RatingCount @(product.RatingCount == 1 ? "review" : "reviews")</span>
+            </p>
+            <ul class="distribution">
+                @for (var star = 5; star >= 1; star--)
+                {
+                    var count = Model.Distribution[star - 1];
+                    <li>
+                      <a href="@Model.PageUrl(1, star)" data-stars="@star" aria-label="Show only @star-star reviews (@count)">
+                        <span>@star<i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">@(star == 1 ? "star" : "stars")</span></span>
+                        <meter min="0" max="@product.RatingCount" value="@count" aria-hidden="true"></meter>
+                        <span>@count<span class="visually-hidden"> @(count == 1 ? "review" : "reviews")</span></span>
+                      </a>
+                    </li>
+                }
+            </ul>
+        }
+        @if (Model.ViewerId is null)
+        {
+            <p><a class="btn btn-outline-dark" href="@signIn">Sign in to write a review</a></p>
+        }
+        else if (Model.Own is { } own)
+        {
+            <p>You gave this product @own.Rating @(own.Rating == 1 ? "star" : "stars").</p>
+            <a class="btn btn-outline-dark" asp-controller="Reviews" asp-action="Edit" asp-route-id="@own.Id" asp-route-returnUrl="@Model.PageUrl(1)">Edit your review</a>
+        }
+        else
+        {
+            <details class="write-review">
+                <summary class="btn btn-primary">Write a review</summary>
+                <partial name="_ReviewForm" model="new ReviewForm { ProductId = product.Id }" />
+            </details>
+        }
+    </div>
+    <div>
+        @if (product.RatingCount == 0)
+        {
+            <div class="empty">
+                <h3>No reviews yet</h3>
+                <p>Be the first to tell other archers about it.</p>
+            </div>
+        }
+        else
+        {
+            <form class="review-sort" action="/shop/@product.Slug#reviews" method="get" data-review-sort>
+                <label for="review-sort">Sort by</label>
+                <select class="form-select" id="review-sort" name="reviews">
+                    @foreach (var (value, label) in new[] { (ReviewSort.Helpful, "Most helpful"), (ReviewSort.Newest, "Newest first"), (ReviewSort.Oldest, "Oldest first"), (ReviewSort.Highest, "Highest rating"), (ReviewSort.Lowest, "Lowest rating") })
+                    {
+                        <option value="@value.ToString().ToLowerInvariant()" selected="@(Model.Sort == value)">@label</option>
+                    }
+                </select>
+                <label class="visually-hidden" for="review-stars">Show</label>
+                <select class="form-select" id="review-stars" name="stars">
+                    <option value="">All ratings</option>
+                    @for (var star = 5; star >= 1; star--)
+                    {
+                        <option value="@star" selected="@(Model.Stars == star)">@star @(star == 1 ? "star" : "stars")</option>
+                    }
+                </select>
+                <button class="btn btn-dark js-hidden" type="submit">Apply</button>
+            </form>
+            <div id="review-list" data-url="/shop/@product.Slug/reviews">
+                <partial name="_ReviewList" model="Model" />
+            </div>
+        }
+    </div>
+</section>

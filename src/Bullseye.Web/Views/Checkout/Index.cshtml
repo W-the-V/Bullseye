@@ -1,0 +1,112 @@
+@model CheckoutPage
+@inject DeliveryEstimate Delivery
+@{ ViewData["Title"] = "Checkout"; }
+<div class="container-xl section">
+    <h1>Checkout</h1>
+    @if (!Model.CanPay)
+    {
+        <div class="alert alert-warning">
+            Your balance is @StoreCurrency.Format(-Model.Remaining) short for this order.
+            <a class="alert-link" href="/wallet?returnUrl=/checkout">Add funds</a> before you fill in the address.
+        </div>
+    }
+    <form asp-controller="Checkout" asp-action="Index" method="post" class="cart-layout" data-submit-once>
+        <div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <h2>Shipping address</h2>
+            @if (Model.Addresses.Count > 0)
+            {
+                <p class="address-choice">
+                    Use:
+                    @foreach (var saved in Model.Addresses)
+                    {
+                        <a class="btn btn-outline-dark btn-sm" href="/checkout?address=@saved.Id">@saved.Address.Line1, @saved.Address.City</a>
+                    }
+                </p>
+            }
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" asp-for="Form.FullName"></label>
+                    <input class="form-control" asp-for="Form.FullName" autocomplete="shipping name">
+                    <span asp-validation-for="Form.FullName"></span>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" asp-for="Form.Line1"></label>
+                    <input class="form-control" asp-for="Form.Line1" autocomplete="shipping address-line1">
+                    <span asp-validation-for="Form.Line1"></span>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" asp-for="Form.Line2"></label>
+                    <input class="form-control" asp-for="Form.Line2" autocomplete="shipping address-line2">
+                    <span asp-validation-for="Form.Line2"></span>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label" asp-for="Form.City"></label>
+                    <input class="form-control" asp-for="Form.City" autocomplete="shipping address-level2">
+                    <span asp-validation-for="Form.City"></span>
+                </div>
+                <div class="col-7 col-md-4">
+                    <label class="form-label" asp-for="Form.State"></label>
+                    <select class="form-select" asp-for="Form.State" asp-items="UsStates.All.Select(s => new SelectListItem(s.Value, s.Key))" autocomplete="shipping address-level1">
+                        <option value="">Choose</option>
+                    </select>
+                    <span asp-validation-for="Form.State"></span>
+                </div>
+                <div class="col-5 col-md-3">
+                    <label class="form-label" asp-for="Form.PostalCode"></label>
+                    <input class="form-control" asp-for="Form.PostalCode" inputmode="numeric" autocomplete="shipping postal-code">
+                    <span asp-validation-for="Form.PostalCode"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Form.Phone"></label>
+                    <input class="form-control" asp-for="Form.Phone" type="tel" autocomplete="shipping tel">
+                    <span asp-validation-for="Form.Phone"></span>
+                </div>
+                @if (User.IsMember())
+                {
+                    <div class="col-12">
+                        <div class="form-check"><input class="form-check-input" asp-for="Form.SaveAddress"><label class="form-check-label" asp-for="Form.SaveAddress"></label></div>
+                    </div>
+                }
+            </div>
+        </div>
+        <aside class="summary">
+            <h2>Your order</h2>
+            <ul class="summary-lines">
+                @foreach (var line in Model.Cart.Lines)
+                {
+                    <li><span>@line.Quantity × @line.Name</span><span>@line.LineTotal.ToString("C")</span></li>
+                }
+            </ul>
+            <partial name="_Totals" model="Model.Cart.Totals" />
+            @if (Model.Cart.CodeProblem is not null)
+            {
+                <p class="text-danger">@Model.Cart.CodeProblem</p>
+            }
+            <p>Arrives @Delivery.Describe(DateTime.UtcNow).</p>
+            <input type="hidden" asp-for="Form.ExpectedTotal">
+            <h2>Pay with @StoreCurrency.Name</h2>
+            <dl class="totals">
+                <div><dt>Your balance</dt><dd>@StoreCurrency.Format(Model.Balance)</dd></div>
+                @if (Model.CanPay)
+                {
+                    <div><dt>After this order</dt><dd>@StoreCurrency.Format(Model.Remaining)</dd></div>
+                }
+                else
+                {
+                    <div class="text-danger"><dt>Still needed</dt><dd>@StoreCurrency.Format(-Model.Remaining)</dd></div>
+                }
+            </dl>
+            @if (Model.CanPay)
+            {
+                <button class="btn btn-primary btn-lg w-100" type="submit">Place order</button>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg w-100" href="/wallet?returnUrl=/checkout">Add funds</a>
+            }
+            <p class="small mt-3 mb-0">This is a demo store. @StoreCurrency.Name are not real money and nothing is shipped.</p>
+        </aside>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

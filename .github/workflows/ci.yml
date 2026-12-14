@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - name: Unit tests
+        run: dotnet test tests/Bullseye.UnitTests --no-build -c Release --logger trx --collect "XPlat Code Coverage" --results-directory TestResults
+      - name: Integration tests
+        # Testcontainers starts PostgreSQL itself. Docker is already on the runner.
+        run: dotnet test tests/Bullseye.IntegrationTests --no-build -c Release --logger trx --collect "XPlat Code Coverage" --results-directory TestResults
+      - name: Browser tests
+        # Chrome is already on the runner.
+        run: dotnet test tests/Bullseye.BrowserTests --no-build -c Release --logger trx --results-directory TestResults
+      - name: Check that migrations match the model
+        env:
+          ConnectionStrings__Default: Host=localhost;Database=unused
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project src/Bullseye.Web --no-build --configuration Release
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results
+          path: TestResults
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          load: true
+          tags: bullseye-web:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Scan the image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: bullseye-web:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"

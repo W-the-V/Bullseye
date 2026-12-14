@@ -1,0 +1,23 @@
+@{
+    Layout = "_Layout";
+    var path = Context.Request.Path.Value ?? "";
+    var pages = new[]
+    {
+        ("/orders", "Orders", "bi-box-seam"), ("/wishlist", "Wish list", "bi-heart"), ("/reviews", "Your reviews", "bi-star"),
+        ("/wallet", "Balance", "bi-coin"), ("/gift-cards", "Gift cards", "bi-gift"), ("/scores", "Scores", "bi-bullseye"),
+        ("/workshop", "Appointments", "bi-calendar-check"), ("/account/messages", "Inbox", "bi-envelope"), ("/account/profile", "Profile", "bi-person"), ("/account/addresses", "Addresses", "bi-geo-alt"),
+        ("/account/security", "Sign-in security", "bi-shield-lock"), ("/account/data", "Your data", "bi-download"),
+    }.Where(p => User.IsGuest() ? p.Item1 is "/orders" or "/wallet" : p.Item1 != "/account/messages" || User.IsDemo());
+}
+<div class="container-xl section account-layout">
+    <nav class="account-nav" aria-label="Account">
+        <ul>
+            @foreach (var (url, label, icon) in pages)
+            {
+                <li><a href="@url" aria-current="@(path.StartsWith(url, StringComparison.OrdinalIgnoreCase) ? "page" : null)"><i class="bi @icon" aria-hidden="true"></i>@label</a></li>
+            }
+        </ul>
+    </nav>
+    <div class="account-main">@RenderBody()</div>
+</div>
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }

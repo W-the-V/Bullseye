@@ -1,0 +1,36 @@
+@model Order
+@{
+    ViewData["Title"] = $"Return items from {Model.OrderNumber}";
+    var chosen = ViewData["Quantities"] as Dictionary<int, int> ?? [];
+    var paidShare = (Model.Total - Model.Shipping) / Model.Subtotal;
+}
+<div class="container-xl section narrow">
+    <h1>Return items</h1>
+    <p>From order @Model.OrderNumber. You get back what you paid for the items, without shipping. A discount counts for all items of the order in equal measure.</p>
+    <form asp-action="Return" asp-route-orderNumber="@Model.OrderNumber" method="post" data-submit-once data-refund>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <ul class="cart-lines mb-3">
+            @foreach (var item in Model.Items.OrderBy(i => i.Id))
+            {
+                var max = ReturnService.Returnable(Model, item);
+                if (max > 0)
+                {
+                    <li class="return-line">
+                        <label for="item-@item.Id">@item.FullName</label>
+                        <select class="form-select" id="item-@item.Id" name="quantities[@item.Id]" data-unit="@((item.UnitPrice * paidShare).ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture))">
+                            @for (var i = 0; i <= max; i++)
+                            {
+                                <option value="@i" selected="@(chosen.GetValueOrDefault(item.Id) == i)">@(i == 0 ? "Keep" : $"Return {i}")</option>
+                            }
+                        </select>
+                    </li>
+                }
+            }
+        </ul>
+        <label class="form-label" for="reason">Why are you returning them?</label>
+        <textarea class="form-control mb-3" id="reason" name="reason" rows="3" minlength="3" maxlength="500" required>@ViewData["Reason"]</textarea>
+        <p class="js-only" aria-live="polite">You get back about <strong data-refund-total>@StoreCurrency.Format(0)</strong>.</p>
+        <button class="btn btn-primary" type="submit">Ask to return</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-orderNumber="@Model.OrderNumber">Cancel</a>
+    </form>
+</div>

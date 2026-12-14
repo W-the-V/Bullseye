@@ -1,0 +1,26 @@
+@model IReadOnlyList<WishlistItem>
+@{ ViewData["Title"] = "Wish list"; Layout = "_AccountLayout"; }
+<h1>Wish list</h1>
+@if (Model.Count == 0)
+{
+    <div class="empty">
+        <h2>Nothing here yet</h2>
+        <p>Select the heart on a product to keep it for later.</p>
+        <a class="btn btn-primary" href="/shop">Browse the shop</a>
+    </div>
+}
+else
+{
+    <div class="product-grid product-grid-3">
+        @foreach (var item in Model)
+        {
+            <div class="wish-item">
+                <partial name="_ProductCard" model="item.Product" />
+                @if (item.Product.StockQuantity == 0)
+                {
+                    <partial name="_NotifyButton" model="(item.Product, item.NotifyWhenBack)" />
+                }
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,5 @@
+@inject Microsoft.Extensions.Options.IOptions<Bullseye.Web.Options.SiteOptions> Site
+@if (!string.IsNullOrEmpty(Site.Value.DevInboxUrl))
+{
+    <div class="alert alert-info">Local setup: emails are caught at <a href="@Site.Value.DevInboxUrl">@Site.Value.DevInboxUrl</a>.</div>
+}

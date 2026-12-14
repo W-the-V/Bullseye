@@ -1,0 +1,15 @@
+@model (int Page, int TotalPages, Func<int, string> Url)
+@if (Model.TotalPages > 1)
+{
+    <nav class="prev-next" aria-label="Pages">
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-outline-dark" href="@Model.Url(Model.Page - 1)" data-page="@(Model.Page - 1)">Previous</a>
+        }
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="btn btn-outline-dark" href="@Model.Url(Model.Page + 1)" data-page="@(Model.Page + 1)">Next</a>
+        }
+    </nav>
+}

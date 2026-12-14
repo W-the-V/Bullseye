@@ -1,0 +1,75 @@
+@model IReadOnlyList<Product>
+@{
+    ViewData["Title"] = "Compare products";
+    var specs = Model.Select(p => p.ParseSpecifications().GroupBy(s => s.Label).ToDictionary(g => g.Key, g => g.First().Value)).ToList();
+    var labels = specs.SelectMany(s => s.Keys).Distinct().OrderByDescending(l => specs.Count(s => s.ContainsKey(l))).ToList();
+}
+<div class="container-xl section">
+    <h1>Compare products</h1>
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            <h2>Nothing to compare</h2>
+            <p>Select the columns icon on up to @ProductLists.MaxCompared products to see them side by side.</p>
+            <a class="btn btn-primary" href="/shop">Browse the shop</a>
+        </div>
+    }
+    else
+    {
+        @if (Model.Count > 1)
+        {
+            <div class="form-check mb-3 js-only">
+                <input class="form-check-input" type="checkbox" id="only-differences" data-only-differences>
+                <label class="form-check-label" for="only-differences">Show only what differs</label>
+            </div>
+        }
+        <div class="table-responsive compare-scroll" tabindex="0" role="region" aria-label="Comparison">
+            <table class="table compare-table">
+                <thead>
+                    <tr>
+                        <td></td>
+                        @foreach (var product in Model)
+                        {
+                            <th scope="col">
+                                <img src="@product.ImageUrl" alt="" width="160" height="160">
+                                <a href="/shop/@product.Slug">@product.Name</a>
+                                @if (product.StockQuantity > 0 && product.Variants.Count > 0)
+                                {
+                                    <a class="btn btn-dark btn-sm" href="/shop/@product.Slug" aria-label="Choose options for @product.Name">Options</a>
+                                }
+                                else if (product.StockQuantity > 0)
+                                {
+                                    <form asp-controller="Cart" asp-action="Add" method="post" data-add-to-cart>
+                                        <input type="hidden" name="productId" value="@product.Id">
+                                        <button class="btn btn-dark btn-sm" type="submit" aria-label="Add @product.Name to cart">Add to cart</button>
+                                    </form>
+                                }
+                                <form asp-action="Remove" method="post">
+                                    <input type="hidden" name="productId" value="@product.Id">
+                                    <button class="btn btn-link btn-sm" type="submit" aria-label="Remove @product.Name">Remove</button>
+                                </form>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Price</th>@foreach (var p in Model) { <td><partial name="_Price" model="p" /></td> }</tr>
+                    <tr><th scope="row">Rating</th>@foreach (var p in Model) { <td>@if (p.RatingCount > 0) { <partial name="_Stars" model="p.AverageRating" /> <span>(@p.RatingCount)</span> } else { <text>No reviews</text> }</td> }</tr>
+                    <tr><th scope="row">Availability</th>@foreach (var p in Model) { <td>@(p.StockQuantity == 0 ? "Out of stock" : "In stock")</td> }</tr>
+                    <tr><th scope="row">Brand</th>@foreach (var p in Model) { <td>@p.Brand</td> }</tr>
+                    <tr><th scope="row">Skill level</th>@foreach (var p in Model) { <td>@p.SkillLevel</td> }</tr>
+                    @foreach (var label in labels)
+                    {
+                        <tr>
+                            <th scope="row">@label</th>
+                            @foreach (var spec in specs)
+                            {
+                                <td>@(spec.GetValueOrDefault(label) ?? "–")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

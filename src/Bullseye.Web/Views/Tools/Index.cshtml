@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Archery tools";
+    ViewData["Description"] = "A 3D bow builder, an arrow finder, a bow size calculator and a score tracker.";
+    var tools = new[]
+    {
+        ("/bow-builder", "bi-badge-3d", "3D bow builder", "Put a bow together, see it from every side, and shoot it at a target to see how the arrow flies."),
+        ("/tools/arrow-finder", "bi-arrow-up-right", "Arrow finder", "Enter your draw weight and arrow length to find arrows with the right stiffness."),
+        ("/#fit", "bi-rulers", "Bow size calculator", "Your arm span tells you your draw length, and which bow length suits it."),
+        ("/scores", "bi-bullseye", "Score tracker", "Keep the scores of your practice sessions and watch your average and your groups improve."),
+    };
+}
+<div class="container-xl section">
+    <h1>Archery tools</h1>
+    <ul class="tiles">
+        @foreach (var (url, icon, name, text) in tools)
+        {
+            <li class="tile-link"><i class="bi @icon" aria-hidden="true"></i><h2><a href="@url">@name</a></h2><p>@text</p></li>
+        }
+    </ul>
+</div>

@@ -1,0 +1,13 @@
+@model IReadOnlyList<Product>
+@if (Model.Count > 0)
+{
+    <section class="mt-5" aria-labelledby="viewed-title">
+        <h2 id="viewed-title">Recently viewed</h2>
+        <ul class="viewed">
+            @foreach (var product in Model)
+            {
+                <li><a href="/shop/@product.Slug"><img src="@product.ImageUrl" alt="" width="72" height="72" loading="lazy"><span>@product.Name<br><span class="price">@product.Price.ToString("C")</span></span></a></li>
+            }
+        </ul>
+    </section>
+}

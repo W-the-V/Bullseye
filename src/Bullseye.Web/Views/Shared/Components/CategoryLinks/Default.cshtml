@@ -1,0 +1,14 @@
+@model (IReadOnlyList<Category> Categories, string CssClass)
+@{
+    var request = ViewContext.HttpContext.Request;
+    var inShop = request.Path.Equals("/shop", StringComparison.OrdinalIgnoreCase);
+    var category = (string?)request.Query["category"];
+    string? Current(string? slug) => inShop && (slug ?? "") == (category ?? "") ? "page" : null;
+}
+<ul class="@Model.CssClass">
+    <li><a href="/shop" aria-current="@Current(null)">All products</a></li>
+    @foreach (var item in Model.Categories)
+    {
+        <li><a href="/shop?category=@item.Slug" aria-current="@Current(item.Slug)">@item.Name</a></li>
+    }
+</ul>

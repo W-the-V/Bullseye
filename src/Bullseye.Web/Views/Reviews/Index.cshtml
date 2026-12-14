@@ -1,0 +1,31 @@
+@model OwnReviewsPage
+@{ ViewData["Title"] = "Your reviews"; Layout = "_AccountLayout"; var reviews = Model.Reviews; }
+    <div class="page-head">
+        <h1>Your reviews</h1>
+        <p>@reviews.TotalCount @(reviews.TotalCount == 1 ? "review" : "reviews")</p>
+    </div>
+    @if (Model.ToReview.Count > 0)
+    {
+        <section class="mb-5">
+            <h2>What did you think?</h2>
+            <ul class="viewed">
+                @foreach (var product in Model.ToReview)
+                {
+                    <li><a href="/shop/@product.Slug#reviews"><img src="@product.ImageUrl" alt="" width="64" height="64"><span>Review <strong>@product.Name</strong></span></a></li>
+                }
+            </ul>
+        </section>
+    }
+    @if (reviews.TotalCount == 0 && Model.ToReview.Count == 0)
+    {
+        <div class="empty">
+            <h2>No reviews yet</h2>
+            <p>Open a product you know and tell other archers about it.</p>
+            <a class="btn btn-primary" href="/shop">Browse the shop</a>
+        </div>
+    }
+    @foreach (var item in reviews.Items)
+    {
+        <partial name="_ReviewCard" model='new ReviewCard(item, item.Review.UserId, false, $"/reviews?p={reviews.Page}", ShowProduct: true)' />
+    }
+    <partial name="_PrevNext" model='(reviews.Page, reviews.TotalPages, (Func<int, string>)(p => $"/reviews?p={p}"))' />

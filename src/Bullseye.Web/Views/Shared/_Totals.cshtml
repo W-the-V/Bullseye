@@ -1,0 +1,15 @@
+@model OrderTotals
+<dl class="totals">
+    <div><dt>Subtotal</dt><dd>@Model.Subtotal.ToString("C")</dd></div>
+    @if (Model.BundleDiscount > 0)
+    {
+        <div class="totals-discount"><dt>Package discount</dt><dd>-@Model.BundleDiscount.ToString("C")</dd></div>
+    }
+    @if (Model.CodeDiscount > 0)
+    {
+        <div class="totals-discount"><dt>Code @Model.Code</dt><dd>-@Model.CodeDiscount.ToString("C")</dd></div>
+    }
+    <div><dt>Shipping</dt><dd>@(Model.Shipping == 0 ? "Free" : Model.Shipping.ToString("C"))</dd></div>
+    <div><dt>Tax</dt><dd>@Model.Tax.ToString("C")</dd></div>
+    <div class="totals-total"><dt>Total</dt><dd>@Model.Total.ToString("C")</dd></div>
+</dl>

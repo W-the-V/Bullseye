@@ -1,0 +1,70 @@
+@model OffersPage
+@{ ViewData["Title"] = "Offers, admin"; }
+<h1>Offers</h1>
+<div class="row g-4 gy-5">
+    <section class="col-lg-8">
+        <h2>Discount codes</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th scope="col">Code</th><th scope="col">Discount</th><th scope="col">Conditions</th><th scope="col" class="text-end">Orders</th><th scope="col">State</th></tr></thead>
+                <tbody>
+                    @foreach (var code in Model.Codes)
+                    {
+                        <tr>
+                            <td><code>@code.Code</code></td>
+                            <td>@(code.Percent is { } percent ? $"{percent}%" : code.Amount!.Value.ToString("C"))</td>
+                            <td>@string.Join(", ", new[] { code.MinimumSubtotal > 0 ? $"from {code.MinimumSubtotal:C}" : null, code.StartsAt is { } start ? $"from {start:MMM d, yyyy}" : null, code.EndsAt is { } end ? $"until {end.AddDays(-1):MMM d, yyyy}" : null, code.UsesPerCustomer is { } uses ? $"{uses} per customer" : null }.OfType<string>())</td>
+                            <td class="text-end">@Model.Uses.GetValueOrDefault(code.Code)</td>
+                            <td><form asp-action="ToggleCode" asp-route-id="@code.Id" method="post"><button class="btn btn-sm btn-outline-dark" type="submit" name="active" value="@(code.IsActive ? "false" : "true")">@(code.IsActive ? "Turn off" : "Turn on")<span class="visually-hidden"> @code.Code</span></button></form></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="col-lg-4">
+        <h2>New code</h2>
+        <form class="row g-3" asp-action="AddCode" method="post" data-submit-once>
+            <div class="col-12"><label class="form-label" asp-for="NewCode.Code"></label><input class="form-control text-uppercase" asp-for="NewCode.Code"><span asp-validation-for="NewCode.Code"></span></div>
+            <div class="col-6"><label class="form-label" asp-for="NewCode.Percent"></label><input class="form-control" asp-for="NewCode.Percent"><span asp-validation-for="NewCode.Percent"></span></div>
+            <div class="col-6"><label class="form-label" asp-for="NewCode.Amount"></label><input class="form-control" asp-for="NewCode.Amount" type="number" step="0.01"><span asp-validation-for="NewCode.Amount"></span></div>
+            <div class="col-6"><label class="form-label" asp-for="NewCode.FirstDay"></label><input class="form-control" asp-for="NewCode.FirstDay" type="date"></div>
+            <div class="col-6"><label class="form-label" asp-for="NewCode.LastDay"></label><input class="form-control" asp-for="NewCode.LastDay" type="date"><span asp-validation-for="NewCode.LastDay"></span></div>
+            <div class="col-6"><label class="form-label" asp-for="NewCode.MinimumSubtotal"></label><input class="form-control" asp-for="NewCode.MinimumSubtotal" type="number" step="0.01"><span asp-validation-for="NewCode.MinimumSubtotal"></span></div>
+            <div class="col-6"><label class="form-label" asp-for="NewCode.UsesPerCustomer"></label><input class="form-control" asp-for="NewCode.UsesPerCustomer"><span asp-validation-for="NewCode.UsesPerCustomer"></span></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Create code</button></div>
+        </form>
+    </section>
+</div>
+<div class="row g-4 gy-5 mt-1">
+    <section class="col-lg-8">
+        <h2>Packages</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th scope="col">Package</th><th scope="col">Products</th><th scope="col" class="text-end">Discount</th><th scope="col">State</th></tr></thead>
+                <tbody>
+                    @foreach (var bundle in Model.Bundles)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@bundle.Name</td>
+                            <td>@string.Join(", ", bundle.Items.Select(i => i.Product.Name))</td>
+                            <td class="text-end">@bundle.PercentOff%</td>
+                            <td><form asp-action="ToggleBundle" asp-route-id="@bundle.Id" method="post"><button class="btn btn-sm btn-outline-dark" type="submit" name="active" value="@(bundle.IsActive ? "false" : "true")">@(bundle.IsActive ? "Turn off" : "Turn on")<span class="visually-hidden"> @bundle.Name</span></button></form></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="col-lg-4">
+        <h2>New package</h2>
+        <form class="row g-3" asp-action="AddBundle" method="post" data-submit-once>
+            <div class="col-12"><label class="form-label" asp-for="NewBundle.Name"></label><input class="form-control" asp-for="NewBundle.Name"><span asp-validation-for="NewBundle.Name"></span></div>
+            <div class="col-12"><label class="form-label" asp-for="NewBundle.Description"></label><input class="form-control" asp-for="NewBundle.Description"><span asp-validation-for="NewBundle.Description"></span></div>
+            <div class="col-12"><label class="form-label" asp-for="NewBundle.PercentOff"></label><input class="form-control" asp-for="NewBundle.PercentOff"><span asp-validation-for="NewBundle.PercentOff"></span></div>
+            <div class="col-12"><label class="form-label" asp-for="NewBundle.ProductIds"></label><select class="form-select" asp-for="NewBundle.ProductIds" asp-items="@(new MultiSelectList(Model.Products, "Id", "Name", Model.NewBundle.ProductIds))" size="8" aria-describedby="multi-help"></select><span asp-validation-for="NewBundle.ProductIds"></span><p class="form-text" id="multi-help">Hold Ctrl, or Cmd on a Mac, to choose several.</p></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Create package</button></div>
+        </form>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

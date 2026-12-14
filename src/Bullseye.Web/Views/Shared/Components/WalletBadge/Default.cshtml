@@ -1,0 +1,6 @@
+@model decimal
+<a class="wallet-link" href="/wallet" title="Your @StoreCurrency.Name">
+    <i class="bi bi-coin" aria-hidden="true"></i>
+    <span class="visually-hidden">Balance:</span>
+    <span>@StoreCurrency.Format(Model)</span>
+</a>

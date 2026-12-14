@@ -1,0 +1,12 @@
+@model ReviewForm
+@{
+    ViewData["Title"] = Model.Id is null ? "Write a review" : "Edit your review";
+    var back = Url.IsLocalUrl(Model.ReturnUrl) ? Model.ReturnUrl : Model.Product.IsActive ? $"/shop/{Model.Product.Slug}#reviews" : "/reviews";
+}
+<div class="container-xl section narrow">
+    <h1>@ViewData["Title"]</h1>
+    <p>@Model.Product.Name</p>
+    <partial name="_ReviewForm" model="Model" />
+    <p class="mt-3"><a href="@back">Go back without saving</a></p>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

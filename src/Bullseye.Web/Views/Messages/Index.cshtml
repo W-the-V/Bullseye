@@ -1,0 +1,35 @@
+@model IReadOnlyList<OutboxEmail>
+@{ ViewData["Title"] = "Inbox"; Layout = "_AccountLayout"; }
+<div class="page-head">
+    <h1>Inbox</h1>
+    <p>Demo accounts have no email address, so what we would have sent is here instead.</p>
+</div>
+@if (Model.Count == 0)
+{
+    <div class="empty">
+        <h2>No messages yet</h2>
+        <p>Place an order, and its confirmation shows up here. More follow as it ships and arrives.</p>
+        <a class="btn btn-primary" href="/shop">Browse the shop</a>
+    </div>
+}
+<div class="messages">
+    @foreach (var message in Model)
+    {
+        var lines = message.TextBody.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        <details open="@(message == Model[0])">
+            <summary><strong>@message.Subject</strong><time datetime="@message.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ssZ")" data-local-time>@message.CreatedAt.ToString("MMM d, HH:mm") UTC</time></summary>
+            @foreach (var line in lines)
+            {
+                // The last line is the button: what it does, then the address.
+                if (line == lines[^1] && line.Split(": http", 2) is [var action, var address])
+                {
+                    <p><a class="btn btn-primary" href="http@(address)">@action</a></p>
+                }
+                else
+                {
+                    <p>@line</p>
+                }
+            }
+        </details>
+    }
+</div>

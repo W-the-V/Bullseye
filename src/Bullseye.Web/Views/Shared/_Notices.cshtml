@@ -1,0 +1,8 @@
+@if (TempData["Notice"] is string notice)
+{
+    <div class="container-xl pt-3 notice"><div class="alert alert-success mb-0" role="status">@notice</div></div>
+}
+@if (TempData["Problem"] is string problem)
+{
+    <div class="container-xl pt-3 notice notice-problem"><div class="alert alert-danger mb-0" role="alert">@problem</div></div>
+}

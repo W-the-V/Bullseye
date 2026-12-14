@@ -1,0 +1,17 @@
+@model Order
+@{ ViewData["Title"] = $"Order {Model.OrderNumber}, admin"; }
+<div class="page-head">
+    <h1>Order @Model.OrderNumber</h1>
+    <p><a asp-controller="Customers" asp-action="Details" asp-route-id="@Model.UserId">@Model.Email</a>, placed @Model.PlacedAt.ToString("MMMM d, yyyy HH:mm") UTC <partial name="_OrderStatus" model="Model.Status" /></p>
+</div>
+<div class="d-flex gap-2 mb-4">
+    @foreach (var next in OrderStatusRules.NextStatuses(Model.Status))
+    {
+        var cancel = next == OrderStatus.Cancelled;
+        <form asp-action="SetStatus" asp-route-id="@Model.OrderNumber" method="post" data-confirm="@(cancel ? "Cancel this order and return its items to stock?" : null)">
+            <input type="hidden" name="status" value="@next">
+            <button class="btn @(cancel ? "btn-outline-danger" : "btn-dark")" type="submit">@(cancel ? "Cancel order" : $"Mark as {next.Label().ToLowerInvariant()}")</button>
+        </form>
+    }
+</div>
+<partial name="_OrderBody" model="Model" />

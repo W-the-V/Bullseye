@@ -1,0 +1,5 @@
+@model (Product Product, int? Selected)
+@foreach (var option in Model.Product.Variants.Where(v => v.IsActive).OrderBy(v => v.SortOrder).ThenBy(v => v.Id))
+{
+    <option value="@option.Id" selected="@(Model.Selected == option.Id && option.StockQuantity > 0)" disabled="@(option.StockQuantity == 0)" data-price="@((Model.Product.Price + option.PriceDifference).ToString("C"))" data-was="@((Model.Product.CompareAtPrice + option.PriceDifference)?.ToString("C"))" data-stock="@option.StockQuantity">@option.Name@(option.PriceDifference > 0 ? $" (+{option.PriceDifference.ToString("C")})" : "")@(option.StockQuantity == 0 ? ", out of stock" : option.StockQuantity <= 5 ? $", only {option.StockQuantity} left" : "")</option>
+}

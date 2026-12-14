@@ -1,0 +1,23 @@
+@model PagedResult<AuditEntry>
+@{ ViewData["Title"] = "Activity log, admin"; }
+<h1>Activity log</h1>
+<p>Every change made in the admin area. Entries cannot be edited or deleted here.</p>
+@if (Model.TotalCount == 0)
+{
+    <p>Nothing has been changed yet.</p>
+}
+else
+{
+<div class="table-responsive">
+    <table class="table">
+        <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Admin</th><th scope="col">What</th></tr></thead>
+        <tbody>
+            @foreach (var entry in Model.Items)
+            {
+                <tr><td class="text-nowrap">@entry.At.ToString("yyyy-MM-dd HH:mm")</td><td>@entry.Admin</td><td>@entry.Action</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+}
+<partial name="_Pager" model="(Model.Page, Model.TotalPages)" />

@@ -1,0 +1,29 @@
+@model PagedResult<Order>
+@{ ViewData["Title"] = "Orders"; Layout = "_AccountLayout"; }
+    <h1>Orders</h1>
+    @if (Model.TotalCount == 0)
+    {
+        <div class="empty">
+            <h2>No orders yet</h2>
+            <p>Orders you place will show up here.</p>
+            <a class="btn btn-primary" href="/shop">Browse the shop</a>
+        </div>
+    }
+    else
+    {
+        <ul class="order-list">
+            @foreach (var order in Model.Items)
+            {
+                <li>
+                    <div>
+                        <a class="fw-bold" asp-action="Details" asp-route-orderNumber="@order.OrderNumber">@order.OrderNumber</a>
+                        <time datetime="@order.PlacedAt.ToString("yyyy-MM-ddTHH:mm:ssZ")" data-local-time="date">@order.PlacedAt.ToString("MMMM d, yyyy")</time>
+                    </div>
+                    <span class="order-items">@string.Join(", ", order.Items.Select(i => i.ProductName))</span>
+                    <partial name="_OrderStatus" model="order.Status" />
+                    <strong>@order.Total.ToString("C")</strong>
+                </li>
+            }
+        </ul>
+    }
+    <partial name="_PrevNext" model='(Model.Page, Model.TotalPages, (Func<int, string>)(p => $"/orders?p={p}"))' />

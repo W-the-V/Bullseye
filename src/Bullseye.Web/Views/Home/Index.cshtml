@@ -1,0 +1,81 @@
+@model HomePage
+@{ ViewData["Canonical"] = "/"; }
+<section class="hero">
+    <div class="container-xl">
+        <div class="hero-text">
+            <h1>Aim small.<br>Miss small.</h1>
+            <p>Bows, arrows and range gear for your first end or your thousandth. Free shipping over @Model.FreeShippingThreshold.ToString("C0").</p>
+            <a class="btn btn-primary btn-lg" href="/shop">Shop all gear</a>
+            <a class="btn btn-outline-light btn-lg" href="/bow-builder">Build a bow in 3D</a>
+        </div>
+    </div>
+    <img class="hero-art" src="~/images/hero-target.svg" alt="" width="800" height="800">
+</section>
+
+<section class="section section-tint" aria-labelledby="featured-title">
+    <div class="container-xl">
+        <div class="section-head">
+            <h2 id="featured-title">Featured products</h2>
+            <a href="/shop">See all products</a>
+        </div>
+        <div class="product-grid">
+            @foreach (var product in Model.Featured)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section container-xl" aria-labelledby="categories-title">
+    <h2 id="categories-title">Shop by category</h2>
+    <div class="category-grid">
+        @foreach (var category in Model.Categories)
+        {
+            <a class="category-tile" href="/shop?category=@category.Slug">
+                <img src="@category.ImageUrl" alt="" width="400" height="400" loading="lazy">
+                <span><strong>@category.Name</strong>@category.Description</span>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="promo" aria-labelledby="builder-title">
+    <div class="container-xl">
+        <div>
+            <h2 id="builder-title">Build it, then shoot it</h2>
+            <p>Put a bow together in 3D, pull the string and watch where the arrow lands at 18, 50 or 70 meters.</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/bow-builder">Open the bow builder</a>
+    </div>
+</section>
+
+@if (Model.Viewed.Count > 0)
+{
+    <div class="container-xl section pb-0"><partial name="_Viewed" model="Model.Viewed" /></div>
+}
+
+<section class="section container-xl" id="fit" aria-labelledby="fit-title">
+    <div class="fit">
+        <div>
+            <h2 id="fit-title">Find your bow size</h2>
+            <p>Stand with your arms stretched out to the sides and measure from middle fingertip to middle fingertip. Your draw length is about that span divided by 2.5.</p>
+            <form id="fit-form" novalidate>
+                <label class="form-label" for="span">Arm span in inches</label>
+                <div class="fit-input">
+                    <input class="form-control form-control-lg" id="span" type="number" min="45" max="90" step="0.5" inputmode="decimal" aria-describedby="fit-error">
+                    <button class="btn btn-primary btn-lg" type="submit">Calculate</button>
+                </div>
+                <p class="field-validation-error" id="fit-error" role="alert"></p>
+            </form>
+        </div>
+        <div class="fit-result" aria-live="polite">
+            <dl>
+                <div><dt>Draw length</dt><dd id="fit-draw">–</dd></div>
+                <div><dt>Recurve bow length</dt><dd id="fit-bow">–</dd></div>
+                <div><dt>Arrow length</dt><dd id="fit-arrow">–</dd></div>
+            </dl>
+            <p>These are starting points. A coach or shop can measure you at full draw before you buy.</p>
+        </div>
+    </div>
+</section>

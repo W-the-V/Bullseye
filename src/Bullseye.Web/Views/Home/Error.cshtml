@@ -1,0 +1,22 @@
+@model int
+@{
+    var (heading, message) = Model switch
+    {
+        400 => ("That request did not go through", "The page may have been open too long. Go back, reload it and try again."),
+        403 => ("You do not have access to this page", "Sign in with a different account if you think you should."),
+        404 => ("We could not find that page", "It may have moved, or the product may no longer be sold."),
+        405 => ("This page cannot be opened directly", "Go back to the page you came from and try again."),
+        429 => ("Too many attempts", "Wait a minute, then try again."),
+        _ => ("Something went wrong on our side", "Try again in a moment. If you were placing an order, check your orders before trying again."),
+    };
+    ViewData["Title"] = heading;
+
+    // The normal layout reads the cart and categories, so it would fail again when the database is down.
+    Layout = Model >= 500 ? "_PlainLayout" : "_Layout";
+}
+<div class="container-xl message-page">
+    <p class="message-code">@Model</p>
+    <h1>@heading</h1>
+    <p>@message</p>
+    <a class="btn btn-primary" href="/shop">Go to the shop</a>
+</div>

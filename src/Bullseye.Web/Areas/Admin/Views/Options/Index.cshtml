@@ -1,0 +1,39 @@
+@model OptionsPage
+@{ ViewData["Title"] = $"Options of {Model.Product.Name}"; }
+<nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index">Products</a></li><li class="breadcrumb-item"><a asp-controller="Products" asp-action="Edit" asp-route-id="@Model.Product.Id">@Model.Product.Name</a></li></ol></nav>
+<h1>Options and photos</h1>
+@* Not asp-validation-summary: without errors, "All" writes an inline style, which the content security policy blocks. *@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <p class="mb-0">@error.ErrorMessage</p>
+        }
+    </div>
+}
+<h2>Options</h2>
+<p>Options such as draw weight or size each have their own stock. The price difference is added to the product's price.</p>
+@foreach (var option in Model.Options)
+{
+    <partial name="_OptionRow" model="(Model.Product.Id, option, Model.DraftFor == option.Id ? Model.Draft : null)" />
+}
+<h3 class="h2 mt-4">Add an option</h3>
+<partial name="_OptionRow" model="(Model.Product.Id, (ProductVariant?)null, Model.DraftFor is null ? Model.Draft : null)" />
+<h2 class="mt-5">Photos</h2>
+<ul class="review-photos">
+    @foreach (var photo in Model.Product.Photos)
+    {
+        <li>
+            <img src="@photo.Url" alt="" width="@photo.Width" height="@photo.Height">
+            <form asp-action="DeletePhoto" asp-route-id="@Model.Product.Id" asp-route-photo="@photo.Id" method="post" data-confirm="Delete this photo?"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+        </li>
+    }
+</ul>
+<form class="narrow" asp-action="AddPhotos" asp-route-id="@Model.Product.Id" method="post" enctype="multipart/form-data" data-submit-once>
+    <label class="form-label" for="photos">Add photos (up to @PhotoService.MaxPerProduct in total, at most @(PhotoService.MaxUploadBytes / 1024 / 1024) MB each)</label>
+    <div class="input-group">
+        <input class="form-control" id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required data-max-bytes="@PhotoService.MaxUploadBytes" data-max-files="@PhotoService.MaxPerProduct">
+        <button class="btn btn-dark" type="submit">Upload</button>
+    </div>
+</form>

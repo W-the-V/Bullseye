@@ -1,0 +1,14 @@
+@model (Product Product, bool IsOn)
+@if (Model.IsOn)
+{
+    <p class="notify-on"><i class="bi bi-bell-fill" aria-hidden="true"></i>We will email you when it is back.</p>
+}
+else
+{
+    <form asp-antiforgery="true" action="/wishlist/add" method="post">
+        <input type="hidden" name="productId" value="@Model.Product.Id">
+        <input type="hidden" name="notify" value="true">
+        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)">
+        <button class="btn btn-dark" type="submit"><i class="bi bi-bell" aria-hidden="true"></i> Email me when it is back</button>
+    </form>
+}

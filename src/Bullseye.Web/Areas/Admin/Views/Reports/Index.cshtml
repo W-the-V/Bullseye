@@ -1,0 +1,32 @@
+@model PagedResult<ReviewReport>
+@{ ViewData["Title"] = "Reported reviews, admin"; }
+<h1>Reported reviews</h1>
+@if (Model.TotalCount == 0)
+{
+    <div class="empty"><h2>Nothing reported</h2><p>Reviews that customers report show up here.</p></div>
+}
+@foreach (var report in Model.Items)
+{
+    <article class="review">
+        <p><strong>Reported:</strong> @report.Reason <span class="review-date">@report.CreatedAt.ToString("MMM d, yyyy")</span></p>
+        <blockquote>
+            <a href="/shop/@report.Review.Product.Slug">@report.Review.Product.Name</a>, @report.Review.Rating of 5, by @report.Review.User.PublicName
+            <h3>@report.Review.Title</h3>
+            <p class="review-body">@report.Review.Body</p>
+            @if (report.Review.Photos.Count > 0)
+            {
+                <ul class="review-photos">
+                    @foreach (var photo in report.Review.Photos)
+                    {
+                        <li><a href="@photo.Url" data-photo><img src="@photo.Url" alt="Photo in the reported review" width="@photo.Width" height="@photo.Height"></a></li>
+                    }
+                </ul>
+            }
+        </blockquote>
+        <form class="d-flex gap-2" asp-action="Decide" asp-route-id="@report.ReviewId" method="post">
+            <button class="btn btn-dark btn-sm" type="submit" name="delete" value="false">Keep the review</button>
+            <button class="btn btn-outline-danger btn-sm" type="submit" name="delete" value="true">Delete the review</button>
+        </form>
+    </article>
+}
+<partial name="_Pager" model="(Model.Page, Model.TotalPages)" />

@@ -1,0 +1,20 @@
+@{
+    var isTour = Access.IsTour(User);
+    string[] open = ["Dashboard", "Orders", "Products", "Customers", "Offers"];
+    Layout = "_Layout";
+    var current = ViewContext.RouteData.Values["controller"] as string;
+}
+<div class="container-xl section">
+    @if (isTour)
+    {
+        <p class="tour"><i class="bi bi-eye" aria-hidden="true"></i> You are looking around as a demo visitor. The orders and customers are sample data and your own, and nothing can be changed.</p>
+    }
+    <ul class="nav nav-underline mb-4">
+        @foreach (var (controller, label) in new[] { ("Dashboard", "Overview"), ("Orders", "Orders"), ("Products", "Products"), ("Customers", "Customers"), ("Offers", "Offers"), ("Returns", "Returns"), ("Reports", "Reports"), ("Bookings", "Appointments"), ("Audit", "Activity") }.Where(p => !isTour || open.Contains(p.Item1)))
+        {
+            <li class="nav-item"><a class="nav-link @(current == controller || (current, controller) == ("Options", "Products") ? "active" : "")" asp-area="Admin" asp-controller="@controller" asp-action="Index" aria-current="@(current == controller ? "page" : null)">@label</a></li>
+        }
+    </ul>
+    @RenderBody()
+</div>
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }

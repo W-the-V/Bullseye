@@ -1,0 +1,62 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+*.log
+
+# IDEs and editors
+.vs/
+.idea/
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.swp
+_ReSharper*/
+*.DotSettings.user
+
+# NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+
+# Tests and coverage
+TestResults/
+coverage/
+coverage*.json
+coverage*.xml
+*.trx
+*.coverage
+
+# Secrets and local settings. Never commit real values; .env.example is the template.
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.Production.json
+secrets.json
+*.pfx
+*.pem
+*.key
+
+# Local databases and dumps
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.dump
+pgdata/
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini

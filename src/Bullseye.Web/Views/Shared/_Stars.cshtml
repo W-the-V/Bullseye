@@ -1,0 +1,8 @@
+@model double
+@{ var halves = (int)Math.Round(Model * 2, MidpointRounding.AwayFromZero); }
+<span class="stars" role="img" aria-label="@Model.ToString("0.#") out of 5 stars">
+    @for (var star = 1; star <= 5; star++)
+    {
+        <i class="bi @(halves >= star * 2 ? "bi-star-fill" : halves == star * 2 - 1 ? "bi-star-half" : "bi-star")" aria-hidden="true"></i>
+    }
+</span>

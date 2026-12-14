@@ -1,0 +1,29 @@
+@model Order
+@inject DeliveryEstimate Delivery
+@{
+    var steps = Model.Status == OrderStatus.Cancelled
+        ? new[] { OrderStatus.Pending, OrderStatus.Cancelled }
+        : [OrderStatus.Pending, OrderStatus.Processing, OrderStatus.Shipped, OrderStatus.Delivered];
+}
+<ol class="timeline" aria-label="Progress of your order">
+    @foreach (var status in steps)
+    {
+        var at = Model.Events.FirstOrDefault(e => e.Status == status)?.At ?? (status == OrderStatus.Pending ? Model.PlacedAt : null as DateTime?);
+        var done = status <= Model.Status;
+        <li class="@(done ? "done" : "")">
+            <strong>@status.Label()@(done ? "" : " (not yet)")</strong>
+            @if (done && at is { } time)
+            {
+                <time datetime="@time.ToString("yyyy-MM-ddTHH:mm:ssZ")" data-local-time>@time.ToString("MMM d, HH:mm") UTC</time>
+            }
+        </li>
+    }
+</ol>
+@if (Model.Status < OrderStatus.Delivered)
+{
+    <p>Arrives @Delivery.Describe(Model.PlacedAt).@(Delivery.IsAutomatic ? " Reload this page to watch it move." : "")</p>
+}
+@if (Model.TrackingNumber is not null)
+{
+    <p>Tracking number <strong>@Model.TrackingNumber</strong>. It is made up, like the parcel.</p>
+}

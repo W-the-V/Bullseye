@@ -1,0 +1,41 @@
+@model PagedResult<RoundSummary>
+@{
+    ViewData["Title"] = "Scores";
+    Layout = "_AccountLayout";
+    var shot = Model.Items.Where(r => r.ArrowsShot > 0).Take(20).Reverse().ToList();
+}
+<div class="section-head">
+    <h1>Scores</h1>
+    <a class="btn btn-primary" asp-action="Create">New session</a>
+</div>
+@if (Model.TotalCount == 0)
+{
+    <div class="empty"><h2>No sessions yet</h2><p>Start one at the range and enter your arrows end by end, as numbers or by tapping the target.</p></div>
+}
+else
+{
+    if (shot.Count > 1 && Model.Page == 1)
+    {
+        <h2>Average per arrow</h2>
+        <partial name="_Chart" model='new ChartModel("Average score per arrow in your last sessions", shot.Select(r => new ChartPoint(r.Day.ToString("MMM d"), r.Average, $"{r.Day:MMM d}, {r.Name}: {r.Average:0.00}")).ToList(), true, v => v.ToString("0"), 10)' />
+    }
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th scope="col">Session</th><th scope="col">Target</th><th scope="col" class="text-end">Score</th><th scope="col" class="text-end">Average</th><th scope="col" class="text-end">Group</th></tr></thead>
+            <tbody>
+                @foreach (var round in Model.Items)
+                {
+                    <tr>
+                        <td><a class="fw-semibold" asp-action="Round" asp-route-id="@round.Id">@round.Name</a><br><small>@round.Day.ToString("MMMM d, yyyy")@(round.IsFinished ? "" : ", not finished")</small></td>
+                        <td>@round.Distance m, @round.FaceSize cm</td>
+                        <td class="text-end">@round.Total of @(round.ArrowsShot * 10)</td>
+                        <td class="text-end">@(round.ArrowsShot == 0 ? "–" : round.Average.ToString("0.00"))</td>
+                        <td class="text-end">@(round.GroupRadius is { } radius ? $"{radius:0.0} cm" : "–")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_PrevNext" model='(Model.Page, Model.TotalPages, (Func<int, string>)(page => $"/scores?page={page}"))' />
+    <p class="form-text">Group is how far your arrows land from the middle of their group, on average. It is measured when you place them on the target.</p>
+}

@@ -1,0 +1,49 @@
+@model SecurityPage
+@{ ViewData["Title"] = "Sign-in security"; Layout = "_AccountLayout"; }
+<div class="narrow">
+    <h1>Sign-in security</h1>
+    @if (Model.IsRequired && !Model.IsEnabled)
+    {
+        <div class="alert alert-warning">Admin accounts need two-step sign-in. Set it up to open the admin area.</div>
+    }
+    <h2>Two-step sign-in</h2>
+    @if (Model.IsEnabled)
+    {
+        <p><strong>It is on.</strong> You need a code from your app to sign in. You have @Model.RecoveryCodesLeft recovery @(Model.RecoveryCodesLeft == 1 ? "code" : "codes") left for when you do not have your phone.</p>
+        <form asp-action="RecoveryCodes" method="post" data-submit-once>
+            <partial name="_PasswordField" model='("password", "Your password", "current-password", false)' />
+            <button class="btn btn-dark" type="submit">Get new recovery codes</button>
+            <button class="btn btn-outline-danger" type="submit" asp-action="Disable">Turn off</button>
+        </form>
+    }
+    else if (Model.Setup is { } setup)
+    {
+        <p>After your password, you also enter a code from your phone. Someone who finds out your password then still cannot sign in.</p>
+        <ol class="steps">
+            <li>Open an authenticator app on your phone. Any will do.</li>
+            <li>
+                Scan this picture with it, or enter the key by hand.
+                <div class="qr"><img src="@setup.QrCode" alt="QR code for your authenticator app" width="200" height="200"><code>@setup.Key</code></div>
+            </li>
+            <li>
+                <form asp-action="Enable" method="post" data-submit-once>
+                    <div class="mb-3">
+                        <label class="form-label" for="code">Enter the code the app shows</label>
+                        <input class="form-control" id="code" name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required>
+                    </div>
+                    <partial name="_PasswordField" model='("password", "Your password", "current-password", false)' />
+                    <button class="btn btn-primary" type="submit">Turn on</button>
+                </form>
+            </li>
+        </ol>
+    }
+    else
+    {
+        <p>Demo accounts have no password, so there is nothing to protect here. Create your own account to try it.</p>
+    }
+    @if (Model.Setup is not null || Model.IsEnabled)
+    {
+        <h2 class="mt-5">Password</h2>
+        <a class="btn btn-outline-dark" asp-controller="Account" asp-action="ChangePassword">Change password</a>
+    }
+</div>

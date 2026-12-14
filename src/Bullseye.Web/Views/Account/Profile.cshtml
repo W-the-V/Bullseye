@@ -1,0 +1,47 @@
+@model ProfileModel
+@{ ViewData["Title"] = "Profile"; Layout = "_AccountLayout"; }
+<div class="narrow">
+    <h1>Profile</h1>
+    <form asp-action="Profile" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <fieldset class="mb-3">
+            <legend class="form-label">Profile picture</legend>
+            <div class="avatar-picker">
+                @foreach (var (key, description) in Avatars.All)
+                {
+                    <label title="@description">
+                        <input class="visually-hidden" type="radio" name="Avatar" value="@key" checked="@(Model.Avatar == key)">
+                        <img class="avatar" src="@Avatars.Url(key)" alt="@description" width="80" height="80">
+                    </label>
+                }
+            </div>
+            <span asp-validation-for="Avatar"></span>
+        </fieldset>
+        <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" id="email" value="@(Model.IsDemo ? "None, this is a demo account" : User.Identity!.Name)" disabled>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label class="form-label" asp-for="FirstName"></label>
+                <input class="form-control" asp-for="FirstName" autocomplete="given-name">
+                <span asp-validation-for="FirstName"></span>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" asp-for="LastName"></label>
+                <input class="form-control" asp-for="LastName" autocomplete="family-name">
+                <span asp-validation-for="LastName"></span>
+            </div>
+        </div>
+        @if (Model.IsDemo)
+        {
+            <p>This account is deleted 24 hours after you started it. The emails it would get are in its <a href="/account/messages">inbox</a>.</p>
+        }
+        <button class="btn btn-primary" type="submit">Save</button>
+        @if (!Model.IsDemo)
+        {
+            <a class="btn btn-outline-dark" asp-action="ChangePassword">Change password</a>
+        }
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

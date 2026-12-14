@@ -1,0 +1,17 @@
+@model Product
+@{ var varies = Model.Variants.Any(v => v.IsActive && v.PriceDifference > 0); }
+<span class="price">
+    @if (varies)
+    {
+        <span data-price-from>From </span>
+    }
+    @if (Model.IsOnSale)
+    {
+        <span class="visually-hidden">Now </span><span class="price-sale" data-price-now>@Model.Price.ToString("C")</span>
+        <span class="visually-hidden"> was </span><s data-price-was>@Model.CompareAtPrice!.Value.ToString("C")</s>
+    }
+    else
+    {
+        <span data-price-now>@Model.Price.ToString("C")</span>
+    }
+</span>

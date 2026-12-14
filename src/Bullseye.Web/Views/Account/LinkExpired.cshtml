@@ -1,0 +1,5 @@
+@{ ViewData["Title"] = "Link expired"; Layout = "_AuthLayout"; }
+<h1>This link no longer works</h1>
+<p>Links work once and expire after 2 hours. You can get a new one by entering your email address.</p>
+<a class="btn btn-primary" asp-action="ForgotPassword">Send a new link</a>
+<a class="btn btn-outline-dark" asp-action="Login">Sign in</a>

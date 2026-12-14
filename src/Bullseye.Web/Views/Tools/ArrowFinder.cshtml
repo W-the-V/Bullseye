@@ -1,0 +1,58 @@
+@model ArrowFinderPage
+@{
+    ViewData["Title"] = "Arrow finder";
+    ViewData["Description"] = "Find arrows with the right stiffness for your bow.";
+    var form = Model.Form;
+}
+<div class="container-xl section">
+    <div class="page-head">
+        <h1>Arrow finder</h1>
+        <p>An arrow bends as it leaves the bow. With the right stiffness, called spine, it flies straight.</p>
+    </div>
+    <form class="row g-3 align-items-end mb-4" action="/tools/arrow-finder" method="get">
+        @foreach (var (name, label, value, min, max) in new[] { (Name: "DrawWeight", Label: "Draw weight in pounds", Value: form.DrawWeight, Min: 10, Max: 90), (Name: "ArrowLength", Label: "Arrow length in inches", Value: form.ArrowLength, Min: 22, Max: 34), (Name: "PointWeight", Label: "Point weight in grains", Value: form.PointWeight, Min: 50, Max: 300) })
+        {
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="@name">@label</label>
+                <input class="form-control" id="@name" name="@name" type="number" min="@min" max="@max" step="any" value="@value" required>
+                @Html.ValidationMessage(name)
+            </div>
+        }
+        <div class="col-sm-6 col-lg-3"><button class="btn btn-primary w-100" type="submit">Find arrows</button></div>
+    </form>
+    @if (Model.Spine is { } spine)
+    {
+        <p class="lead">Look for a spine around <strong>@spine</strong>. A lower number is a stiffer arrow.</p>
+        @if (Model.Matches.Count == 0)
+        {
+            <div class="empty"><h2>No arrows in the shop fit this bow</h2><p>Check the numbers, or <a href="/workshop">book a fitting</a> and we will find some together.</p></div>
+        }
+        else
+        {
+            <div class="product-grid">
+                @foreach (var match in Model.Matches)
+                {
+                    <div>
+                        <partial name="_ProductCard" model="match.Product" />
+                        <p class="match">
+                            @if (match.Option is null)
+                            {
+                                <text>Spine @match.Spine</text>
+                            }
+                            else
+                            {
+                                <a href="/shop/@match.Product.Slug?option=@match.Option.Id">Choose “@match.Option.Name”</a>
+                                @(match.Option.Name.Contains(match.Spine.ToString()) ? "" : $" (spine {match.Spine})")
+                            }
+                        </p>
+                    </div>
+                }
+            </div>
+        }
+        @if (Model.Matches.Any(m => m.Option?.Name.Contains("lb") == true))
+        {
+            <p class="form-text mt-3">Wooden arrows are sold by bow weight. Go by the spine here: a long arrow or a heavy point bends more, so you may need the size for a stronger bow.</p>
+        }
+        <p class="form-text mt-3">A rule of thumb for a starting point. The way you release matters too, so try before you buy a dozen.</p>
+    }
+</div>

@@ -1,0 +1,45 @@
+@model Order
+@{ ViewData["Title"] = $"Order {Model.OrderNumber}"; }
+<div class="container-xl section">
+    @if (TempData["OrderPlaced"] is true)
+    {
+        <div class="thanks" role="status">
+            <h2><i class="bi bi-bullseye" aria-hidden="true"></i> Thank you for your order</h2>
+            @if (User.IsDemo())
+            {
+                <p>Your demo account has its own inbox: <a href="/account/messages">read the confirmation</a> we would have emailed.</p>
+            }
+            else
+            {
+                <p>We sent a confirmation to @Model.Email.</p>
+            }
+            @if (User.IsGuest())
+            {
+                <p>Want to return something later, or buy it again? <a href="/account/register">Create an account</a> with the same email address, and this order moves into it.</p>
+            }
+        </div>
+    }
+    <div class="page-head">
+        <h1>Order @Model.OrderNumber</h1>
+        <p>Placed <time datetime="@Model.PlacedAt.ToString("yyyy-MM-ddTHH:mm:ssZ")" data-local-time="date">@Model.PlacedAt.ToString("MMMM d, yyyy")</time> <partial name="_OrderStatus" model="Model.Status" /></p>
+    </div>
+    <partial name="_OrderTimeline" model="Model" />
+    <partial name="_OrderBody" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <form asp-action="BuyAgain" asp-route-orderNumber="@Model.OrderNumber" method="post" data-submit-once>
+            <button class="btn btn-dark" type="submit">Buy again</button>
+        </form>
+        @if (ReturnService.IsOpenFor(Model, DateTime.UtcNow))
+        {
+            <a class="btn btn-outline-dark" asp-action="Return" asp-route-orderNumber="@Model.OrderNumber">Return items</a>
+        }
+        <button class="btn btn-outline-dark js-only" type="button" data-print>Print</button>
+        <a class="btn btn-outline-dark" asp-action="Index">All orders</a>
+        @if (Model.Status == OrderStatus.Pending)
+        {
+            <form asp-action="Cancel" asp-route-orderNumber="@Model.OrderNumber" method="post" data-confirm="Cancel this order?">
+                <button class="btn btn-outline-danger" type="submit">Cancel order</button>
+            </form>
+        }
+    </div>
+</div>

@@ -1,0 +1,72 @@
+@model WorkshopPage
+@{
+    ViewData["Title"] = "Workshop appointments";
+    ViewData["Description"] = "Book a bow tuning, a new string, a fitting or a first lesson.";
+    string Hour(int hour) => BookingService.FormatHour(hour);
+    var firstFree = Model.Days.FirstOrDefault(d => d.FreeHours.Count > 0);
+}
+<div class="container-xl section">
+    <div class="page-head">
+        <h1>Workshop</h1>
+        <p>One hour of help with your bow or your shooting, Tuesday to Saturday. You pay in the shop. Like the rest of this store, the workshop is made up.</p>
+    </div>
+    @if (Model.Upcoming.Count > 0)
+    {
+        <section class="summary mb-4" aria-labelledby="yours-title">
+            <h2 id="yours-title">Your appointments</h2>
+            <ul class="summary-lines">
+                @foreach (var booking in Model.Upcoming)
+                {
+                    <li>
+                        <span><strong>@BookingService.Services[booking.Service].Name</strong>, @booking.Day.ToString("dddd, MMMM d") at @Hour(booking.Hour)</span>
+                        <form asp-action="Cancel" asp-route-id="@booking.Id" method="post" data-confirm="Cancel this appointment?"><button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button></form>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    <form asp-action="Book" method="post" data-submit-once>
+        <fieldset>
+            <legend class="h2">What do you need?</legend>
+            <div class="tiles service-picker">
+                @foreach (var (key, service) in BookingService.Services)
+                {
+                    <label>
+                        <input class="form-check-input" type="radio" name="Service" value="@key" checked="@(Model.Service == key)" required>
+                        <span><strong><i class="bi @service.Icon" aria-hidden="true"></i> @service.Name</strong> @service.Description <span class="price">@(service.Price == 0 ? "Free" : service.Price.ToString("C0"))</span></span>
+                    </label>
+                }
+            </div>
+        </fieldset>
+        @if (User.IsMember())
+        {
+            <fieldset class="mt-4">
+                <legend class="h2">When?</legend>
+                <div class="days">
+                    @foreach (var day in Model.Days)
+                    {
+                        <details name="day" open="@(day == firstFree)">
+                            <summary>@day.Day.ToString("dddd, MMMM d") <span>@(day.FreeHours.Count == 0 ? "Full" : $"{day.FreeHours.Count} free")</span></summary>
+                            <div class="slots">
+                                @foreach (var hour in day.FreeHours)
+                                {
+                                    @* Not "required": the browser could not point at a time in a day that is closed. *@
+                                    <label><input class="visually-hidden" type="radio" name="Slot" value="@day.Day.ToString("yyyy-MM-dd") @hour"><span><span class="visually-hidden">@day.Day.ToString("dddd, MMMM d") at </span>@Hour(hour)</span></label>
+                                }
+                            </div>
+                        </details>
+                    }
+                </div>
+            </fieldset>
+            <div class="narrow mt-4">
+                <label class="form-label" for="notes">Anything we should know? (optional)</label>
+                <textarea class="form-control mb-3" id="notes" name="Notes" rows="3" maxlength="500"></textarea>
+                <button class="btn btn-primary btn-lg" type="submit">Book</button>
+            </div>
+        }
+        else
+        {
+            <p class="mt-4"><a class="btn btn-primary" href="/account/login?returnUrl=%2Fworkshop">Sign in to see free times</a></p>
+        }
+    </form>
+</div>

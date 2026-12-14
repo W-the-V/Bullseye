@@ -1,0 +1,67 @@
+@model DashboardPage
+@{ ViewData["Title"] = "Admin overview"; var tour = Access.IsTour(User); }
+<h1>Overview</h1>
+<dl class="stats">
+    <div><dt>Open orders</dt><dd>@Model.OpenOrders</dd></div>
+    <div><dt>Orders, last 30 days</dt><dd>@Model.OrdersLast30Days</dd></div>
+    <div><dt>Sales, last 30 days</dt><dd>@Model.RevenueLast30Days.ToString("C")</dd></div>
+    <div><dt>Returns to decide</dt><dd>@if (tour) {@Model.OpenReturns} else {<a asp-controller="Returns" asp-action="Index">@Model.OpenReturns</a>}</dd></div>
+    <div><dt>Reported reviews</dt><dd>@if (tour) {@Model.Reports} else {<a asp-controller="Reports" asp-action="Index">@Model.Reports</a>}</dd></div>
+</dl>
+<section class="mb-5">
+    <h2>Order value per week</h2>
+    <partial name="_Chart" model='new ChartModel("Order value per week, after refunds", Model.Weeks.Select(w => new ChartPoint(w.Start.ToString("MMM d"), (double)w.Value, $"Week of {w.Start:MMM d}: {w.Value:C0} from {w.Orders} {(w.Orders == 1 ? "order" : "orders")}")).ToList(), false, v => v.ToString("C0"))' />
+    <details>
+        <summary>Show as a table</summary>
+        <table class="table narrow">
+            <thead><tr><th scope="col">Week of</th><th scope="col" class="text-end">Orders</th><th scope="col" class="text-end">Value</th></tr></thead>
+            <tbody>
+                @foreach (var week in Model.Weeks)
+                {
+                    <tr><td>@week.Start.ToString("MMMM d")</td><td class="text-end">@week.Orders</td><td class="text-end">@week.Value.ToString("C")</td></tr>
+                }
+            </tbody>
+        </table>
+    </details>
+</section>
+<div class="row g-4 gy-5">
+    <section class="col-lg-8">
+        <h2>Recent orders</h2>
+        @if (Model.RecentOrders.Count == 0)
+        {
+            <p>No orders yet.</p>
+        }
+        else
+        {
+            <partial name="_OrderTable" model="Model.RecentOrders" />
+        }
+    </section>
+    <div class="col-lg-4">
+        <section class="mb-4">
+            <h2>Best sellers, last 30 days</h2>
+            @if (Model.BestSellers.Count == 0)
+            {
+                <p>Nothing sold yet.</p>
+            }
+            <ul class="summary-lines">
+                @foreach (var product in Model.BestSellers)
+                {
+                    <li><a asp-controller="Products" asp-action="Edit" asp-route-id="@product.ProductId">@product.Name</a><strong>@product.Sold</strong></li>
+                }
+            </ul>
+        </section>
+        <section>
+            <h2>Low stock</h2>
+            @if (Model.LowStock.Count == 0)
+            {
+                <p>Everything is well stocked.</p>
+            }
+            <ul class="summary-lines">
+                @foreach (var product in Model.LowStock)
+                {
+                    <li><a asp-controller="Products" asp-action="Edit" asp-route-id="@product.Id">@product.Name</a><strong>@product.StockQuantity</strong></li>
+                }
+            </ul>
+        </section>
+    </div>
+</div>

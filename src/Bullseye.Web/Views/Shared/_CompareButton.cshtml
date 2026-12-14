@@ -1,0 +1,11 @@
+@model (Product Product, bool IsLarge)
+@inject ProductLists Lists
+@{
+    var listed = Lists.Compared.Contains(Model.Product.Id);
+    var css = Model.IsLarge ? "btn btn-outline-dark" : "card-tool";
+}
+<form asp-antiforgery="true" action="/compare/@(listed ? "remove" : "add")" method="post" data-compare>
+    <input type="hidden" name="productId" value="@Model.Product.Id">
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)">
+    <button class="@css" type="submit" aria-pressed="@(listed ? "true" : "false")" aria-label="@(listed ? $"Stop comparing {Model.Product.Name}" : $"Compare {Model.Product.Name}")" title="Compare" data-name="@Model.Product.Name"><i class="bi bi-layout-three-columns" aria-hidden="true"></i>@(Model.IsLarge ? "Compare" : "")</button>
+</form>

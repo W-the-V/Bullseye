@@ -1,0 +1,16 @@
+@using Bullseye.Web.Options
+@inject Microsoft.Extensions.Options.IOptions<AboutOptions> About
+@{
+    var links = new[]
+    {
+        (Url: About.Value.LinkedInUrl, Icon: "bi-linkedin", Label: "LinkedIn"),
+        (Url: About.Value.GitHubUrl, Icon: "bi-github", Label: "GitHub"),
+        (Url: About.Value.WebsiteUrl, Icon: "bi-globe2", Label: "Personal website"),
+    };
+}
+<ul class="social-links">
+    @foreach (var link in links.Where(l => l.Url?.StartsWith("http", StringComparison.OrdinalIgnoreCase) == true))
+    {
+        <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-label="@link.Label (opens in a new tab)" title="@link.Label"><i class="bi @link.Icon" aria-hidden="true"></i></a></li>
+    }
+</ul>

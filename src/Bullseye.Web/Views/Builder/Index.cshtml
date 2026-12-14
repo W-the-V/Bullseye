@@ -1,0 +1,108 @@
+@using Bullseye.Web.Controllers
+@model BuilderPage
+@{
+    ViewData["Title"] = "3D bow builder";
+    ViewData["Description"] = "Put a bow together in 3D, shoot it at 18, 50 or 70 meters, and see how fast your arrows fly.";
+    var lists = new[] { (Name: "bow", Title: "Bow", Parts: Model.Bows, Start: Model.Start.Bow), (Name: "arrow", Title: "Arrows", Parts: Model.Arrows, Start: Model.Start.Arrow ?? Model.Arrows.FirstOrDefault()?.Id) };
+    var extras = new[] { (Name: "sight", Title: "Sight", Parts: Model.Sights), (Name: "stabilizer", Title: "Stabilizer", Parts: Model.Stabilizers) };
+}
+<div class="container-xl section">
+    <div class="page-head">
+        <h1>3D bow builder</h1>
+        <p>Choose the parts, turn the bow around, then shoot it.</p>
+    </div>
+    <noscript><p class="alert alert-warning">The bow builder needs JavaScript. You can also find every part in the <a href="/shop">shop</a>.</p></noscript>
+    @if (Model.Bows.Count == 0 || Model.Arrows.Count == 0)
+    {
+        <div class="empty"><h2>No bows to build right now</h2><a class="btn btn-primary" href="/shop">Browse the shop</a></div>
+    }
+    else
+    {
+        <div class="builder js-only" id="builder">
+            <div class="builder-main">
+                <div class="stage">
+                    <canvas id="stage" tabindex="0" role="img" aria-label="Your bow in 3D on a shooting range. Turn it with the arrow keys, and zoom with plus and minus."></canvas>
+                    <p class="stage-missing">Your browser cannot show 3D pictures. You can still compare setups below.</p>
+                    <div class="stage-views" role="group" aria-label="View">
+                        <button class="btn btn-light btn-sm" type="button" data-view="side">Side</button>
+                        <button class="btn btn-light btn-sm" type="button" data-view="archer">Archer</button>
+                        <button class="btn btn-light btn-sm" type="button" data-view="front">Front</button>
+                        <button class="btn btn-light btn-sm" type="button" data-view="close">Close-up</button>
+                    </div>
+                </div>
+                <div class="shoot">
+                    <button class="btn btn-primary btn-lg" id="draw" type="button">Hold to draw, let go to shoot</button>
+                    <p id="shot-status" role="status">You can also pull the string in the picture. Drag anywhere else to turn the bow.</p>
+                    <ol id="shots" class="shots" aria-label="Your last shots"></ol>
+                    <strong id="shot-total"></strong>
+                    <button class="btn btn-link btn-sm" id="clear-shots" type="button" hidden>Clear</button>
+                </div>
+                <ul id="warnings" class="alert alert-warning builder-warnings" hidden></ul>
+                <div class="table-responsive">
+                    <table class="table builder-numbers" id="numbers"><caption class="visually-hidden">How this setup shoots</caption><thead></thead><tbody></tbody></table>
+                </div>
+                <button class="btn btn-outline-dark" id="save" type="button">Save to compare</button>
+                <p class="form-text">Calculated from draw weight, draw length, arrow weight and air resistance. Good for comparing setups, not for setting a real sight.</p>
+            </div>
+            <form class="builder-side" id="builder-form" asp-antiforgery="true" action="/cart/add-set" method="post">
+                @foreach (var list in lists)
+                {
+                    <fieldset>
+                        <legend>@list.Title</legend>
+                        <div class="part-list">
+                            @foreach (var part in list.Parts)
+                            {
+                                <label>
+                                    <input class="visually-hidden" type="radio" name="@list.Name" value="@part.Id" checked="@(part.Id == list.Start)" required>
+                                    <img src="@part.Image" alt="" width="48" height="48" loading="lazy">
+                                    <span>@part.Name<small>@part.Price.ToString("C")@(part.Stock == 0 ? ", out of stock" : "")</small></span>
+                                </label>
+                            }
+                        </div>
+                        <div class="mt-2"><label class="form-label" for="@list.Name-option">Option</label><select class="form-select" id="@list.Name-option" name="@list.Name-option"></select></div>
+                    </fieldset>
+                }
+                @foreach (var extra in extras)
+                {
+                    <fieldset>
+                        <legend><label for="@extra.Name">@extra.Title</label></legend>
+                        <select class="form-select" id="@extra.Name" name="@extra.Name">
+                            <option value="">None</option>
+                            @foreach (var part in extra.Parts)
+                            {
+                                <option value="@part.Id">@part.Name, @part.Price.ToString("C")</option>
+                            }
+                        </select>
+                        <div class="mt-2"><label class="form-label" for="@extra.Name-option">Option</label><select class="form-select" id="@extra.Name-option" name="@extra.Name-option"></select></div>
+                    </fieldset>
+                }
+                <fieldset>
+                    <legend><label for="draw-length">Your draw length</label>: <output id="draw-length-value" for="draw-length">28 in</output></legend>
+                    <input class="form-range" id="draw-length" name="draw-length" type="range" min="22" max="32" step="0.5" value="28" aria-describedby="draw-length-note">
+                    <p class="form-text" id="draw-length-note"></p>
+                </fieldset>
+                <fieldset>
+                    <legend>Distance</legend>
+                    <div class="segments">
+                        @foreach (var distance in FlightCalculator.Distances)
+                        {
+                            <label><input class="visually-hidden" type="radio" name="distance" value="@distance" checked="@(distance == 18)"><span>@distance m</span></label>
+                        }
+                    </div>
+                </fieldset>
+                <div class="builder-buy">
+                    <p>Total <strong id="total"></strong></p>
+                    <p class="field-validation-error" id="stock-note"></p>
+                    <button class="btn btn-dark btn-lg w-100" type="submit" data-buy>Add it all to cart</button>
+                </div>
+            </form>
+        </div>
+        <script type="application/json" id="builder-data">@Json.Serialize(Model)</script>
+    }
+</div>
+@section Scripts {
+    @if (Model.Bows.Count > 0 && Model.Arrows.Count > 0)
+    {
+        <script type="module" src="~/js/bow-builder/main.js"></script>
+    }
+}

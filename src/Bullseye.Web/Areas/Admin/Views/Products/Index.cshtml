@@ -1,0 +1,46 @@
+@model ProductsPage
+@{ ViewData["Title"] = "Products, admin"; }
+<div class="section-head">
+    <h1>Products</h1>
+    @if (!Access.IsTour(User))
+    {
+        <a class="btn btn-primary" asp-action="Create">Add product</a>
+    }
+</div>
+<form class="admin-filters mb-3" method="get" asp-action="Index" role="search">
+    <input class="form-control" type="search" name="q" value="@Model.Search" maxlength="100" placeholder="Name or brand" aria-label="Search products by name or brand">
+    <select class="form-select" name="category" aria-label="Category">
+        <option value="">All categories</option>
+        @foreach (var category in Model.Categories)
+        {
+            <option value="@category.Id" selected="@(Model.Category == category.Id)">@category.Name</option>
+        }
+    </select>
+    <select class="form-select" name="state" aria-label="State">
+        <option value="">Any state</option>
+        @foreach (var (state, label) in new[] { (ProductState.Visible, "Visible"), (ProductState.Hidden, "Hidden"), (ProductState.LowStock, "Low stock"), (ProductState.OnSale, "On sale") })
+        {
+            <option value="@state" selected="@(Model.State == state)">@label</option>
+        }
+    </select>
+    <button class="btn btn-dark" type="submit">Search</button>
+</form>
+<p class="result-count">@Model.Products.TotalCount @(Model.Products.TotalCount == 1 ? "product" : "products")</p>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col" class="text-end">Price</th><th scope="col" class="text-end">Stock</th><th scope="col">Shop</th></tr></thead>
+        <tbody>
+            @foreach (var product in Model.Products.Items)
+            {
+                <tr>
+                    <td><a class="fw-semibold" asp-action="Edit" asp-route-id="@product.Id">@product.Name</a><br><small>@product.Brand</small></td>
+                    <td>@product.Category.Name</td>
+                    <td class="text-end">@product.Price.ToString("C")</td>
+                    <td class="text-end">@product.StockQuantity</td>
+                    <td>@(product.IsActive ? "Visible" : "Hidden")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Pager" model="(Model.Products.Page, Model.Products.TotalPages)" />

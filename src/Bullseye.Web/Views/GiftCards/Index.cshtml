@@ -1,0 +1,55 @@
+@model GiftCardPage
+@{ ViewData["Title"] = "Gift cards"; Layout = "_AccountLayout"; }
+<div class="page-head">
+    <h1>Gift cards</h1>
+    <p>Pay from your balance, then give someone the code. Your balance is @StoreCurrency.Format(Model.Balance).</p>
+</div>
+<div class="wallet">
+    <section aria-labelledby="buy-title">
+        <h2 id="buy-title">Buy a gift card</h2>
+        <form class="wallet-presets" asp-action="Buy" method="post" data-submit-once data-confirm="Buy this gift card from your balance?">
+            @foreach (var amount in new[] { 25, 50, 100, 250 })
+            {
+                <button class="btn btn-outline-dark" type="submit" name="amount" value="@amount">@amount.ToString("C0")</button>
+            }
+        </form>
+        <form asp-action="Buy" method="post" data-submit-once>
+            <label class="form-label" for="amount">Another amount</label>
+            <div class="input-group">
+                <span class="input-group-text">@StoreCurrency.Symbol</span>
+                <input class="form-control" id="amount" name="amount" type="number" min="@GiftCardService.MinAmount" max="@GiftCardService.MaxAmount" step="0.01" inputmode="decimal" required>
+                <button class="btn btn-primary" type="submit">Buy</button>
+            </div>
+        </form>
+    </section>
+    <section aria-labelledby="redeem-title">
+        <h2 id="redeem-title">Use a gift card</h2>
+        <form asp-action="Redeem" method="post" data-submit-once>
+            <label class="form-label" for="code">Code</label>
+            <div class="input-group">
+                <input class="form-control text-uppercase" id="code" name="code" maxlength="30" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" required>
+                <button class="btn btn-dark" type="submit">Add to balance</button>
+            </div>
+        </form>
+    </section>
+</div>
+@if (Model.Cards.Count > 0)
+{
+    <h2 class="mt-5">Cards you bought</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th scope="col">Code</th><th scope="col">Bought</th><th scope="col" class="text-end">Amount</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+                @foreach (var card in Model.Cards)
+                {
+                    <tr>
+                        <td><code>@card.Code</code> <button class="btn btn-link btn-sm js-only" type="button" data-copy="@card.Code" aria-label="Copy the code @card.Code">Copy</button></td>
+                        <td>@card.CreatedAt.ToString("MMM d, yyyy")</td>
+                        <td class="text-end">@StoreCurrency.Format(card.Amount)</td>
+                        <td>@(card.RedeemedAt is null ? "Not used yet" : "Used")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

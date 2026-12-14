@@ -1,0 +1,103 @@
+@model CartPage
+@{ var cart = Model.Cart; }
+<div data-item-count="@cart.ItemCount">
+    @if (ViewData["Problem"] is string problem)
+    {
+        <div class="alert alert-danger" role="alert">@problem</div>
+    }
+    @if (cart.IsEmpty)
+    {
+        <div class="empty">
+            <h2>Your cart is empty</h2>
+            <p>Add a bow, some arrows, or something to shoot at.</p>
+            <a class="btn btn-primary" href="/shop">Browse the shop</a>
+        </div>
+    }
+    else
+    {
+        var codeProblem = TempData["CodeProblem"] as string;
+        <div class="cart-layout">
+            <ul class="cart-lines">
+                @foreach (var line in cart.Lines)
+                {
+                    <li class="cart-line">
+                        <img src="@line.Product.ImageUrl" alt="" width="96" height="96">
+                        <div class="cart-line-info">
+                            <a asp-controller="Shop" asp-action="Details" asp-route-slug="@line.Product.Slug">@line.Product.Name</a>
+                            @if (line.Variant is not null)
+                            {
+                                <span>@line.Variant.Name</span>
+                            }
+                            <span>@line.UnitPrice.ToString("C") each</span>
+                            @if (line.NeedsOption)
+                            {
+                                <span class="text-danger">This now comes in several options. Open it, choose one, and remove this line.</span>
+                            }
+                            else if (!line.IsOffered)
+                            {
+                                <span class="text-danger">No longer available. Remove it to check out.</span>
+                            }
+                            else if (!line.IsAvailable)
+                            {
+                                <span class="text-danger">Only @line.Stock left. Lower the quantity to check out.</span>
+                            }
+                        </div>
+                        <form asp-controller="Cart" asp-action="Update" method="post" data-cart-form class="cart-quantity">
+                            <input type="hidden" name="productId" value="@line.Product.Id">
+                            <input type="hidden" name="variantId" value="@line.Variant?.Id">
+                            <input class="form-control" type="number" name="quantity" value="@line.Quantity" min="1" max="@Math.Max(1, line.MaxQuantity)" aria-label="Quantity of @line.Name" required>
+                            <button class="btn btn-link btn-sm js-hidden" type="submit">Update</button>
+                        </form>
+                        <strong class="cart-line-total">@line.LineTotal.ToString("C")</strong>
+                        <form asp-controller="Cart" asp-action="Remove" method="post" data-cart-form>
+                            <input type="hidden" name="productId" value="@line.Product.Id">
+                            <input type="hidden" name="variantId" value="@line.Variant?.Id">
+                            <button class="btn btn-icon" type="submit" aria-label="Remove @line.Name"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                        </form>
+                    </li>
+                }
+            </ul>
+            <aside class="summary">
+                <h2>Summary</h2>
+                @if (cart.Totals.Shipping > 0)
+                {
+                    <p>Add @((Model.FreeShippingThreshold - cart.Totals.Goods).ToString("C")) more for free shipping.</p>
+                }
+                <partial name="_Totals" model="cart.Totals" />
+                @if (cart.Code is not null)
+                {
+                    <form class="code-applied" asp-controller="Cart" asp-action="RemoveCode" method="post" data-cart-form>
+                        @if (cart.CodeProblem is not null)
+                        {
+                            <span class="text-danger"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> @cart.CodeProblem</span>
+                        }
+                        else
+                        {
+                            <span class="code-works"><i class="bi bi-check-lg" aria-hidden="true"></i> Code @cart.Code is applied.</span>
+                        }
+                        <button class="btn btn-link btn-sm" type="submit">Remove code</button>
+                    </form>
+                }
+                else
+                {
+                    <details class="code-entry" open="@(codeProblem is not null)">
+                        <summary>Have a discount code?</summary>
+                        <form class="input-group" asp-controller="Cart" asp-action="ApplyCode" method="post" data-cart-form>
+                            <input class="form-control text-uppercase" name="code" maxlength="30" value="@TempData["CodeText"]" aria-label="Discount code" aria-invalid="@(codeProblem is null ? null : "true")" aria-describedby="code-problem" autocomplete="off" required>
+                            <button class="btn btn-dark" type="submit">Apply</button>
+                        </form>
+                        <p class="field-validation-error" id="code-problem" role="alert">@codeProblem</p>
+                    </details>
+                }
+                @if (cart.CanCheckOut)
+                {
+                    <a class="btn btn-primary btn-lg w-100" href="/checkout">Check out</a>
+                }
+                else
+                {
+                    <button class="btn btn-primary btn-lg w-100" type="button" disabled>Check out</button>
+                }
+            </aside>
+        </div>
+    }
+</div>

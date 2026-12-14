@@ -1,0 +1,13 @@
+@model (Product Product, bool IsLarge)
+@inject WishlistService Wishlist
+@{
+    var product = Model.Product;
+    var listed = User.IsMember() && await Wishlist.ContainsAsync(User.FindUserId()!, product.Id);
+    var label = listed ? $"Remove {product.Name} from your wish list" : $"Add {product.Name} to your wish list";
+    var css = Model.IsLarge ? "btn btn-outline-dark" : "card-tool";
+}
+<form asp-antiforgery="true" action="/wishlist/@(listed ? "remove" : "add")" method="post" data-wish>
+    <input type="hidden" name="productId" value="@product.Id">
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)">
+    <button class="@css wish" type="submit" aria-pressed="@(listed ? "true" : "false")" aria-label="@label" title="Wish list"><i class="bi @(listed ? "bi-heart-fill" : "bi-heart")" aria-hidden="true"></i>@(Model.IsLarge ? "Wish list" : "")</button>
+</form>

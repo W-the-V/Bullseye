@@ -1,0 +1,38 @@
+@model Bundle
+@{
+    var products = Model.Items.Select(i => i.Product).OrderByDescending(p => p.Price).ToList();
+    var full = products.Sum(p => p.Price);
+    var price = full - PricingCalculator.RoundMoney(full * Model.PercentOff / 100);
+    var soldOut = products.Any(p => p.StockQuantity == 0);
+    var varies = products.Any(p => p.Variants.Any(v => v.PriceDifference > 0));
+}
+<section class="bundle" aria-labelledby="bundle-@Model.Id">
+    <form asp-antiforgery="true" action="/cart/add-set" method="post" data-submit-once>
+        <h2 id="bundle-@Model.Id">@Model.Name</h2>
+        <p>@Model.Description</p>
+        <ul class="bundle-items">
+            @foreach (var product in products)
+            {
+                <li>
+                    <img src="@product.ImageUrl" alt="" width="120" height="120" loading="lazy">
+                    <a href="/shop/@product.Slug">@product.Name</a>
+                    @if (product.Variants.Count > 0)
+                    {
+                        <select class="form-select form-select-sm" name="items[@product.Id]" aria-label="Option for @product.Name" required>
+                            <option value="">Choose</option>
+                            <partial name="_VariantOptions" model="(product, (int?)null)" />
+                        </select>
+                    }
+                    else
+                    {
+                        <input type="hidden" name="items[@product.Id]" value="">
+                    }
+                </li>
+            }
+        </ul>
+        <div class="bundle-foot">
+            <span class="price">@(varies ? "From " : "")<span class="visually-hidden">Now </span><span class="price-sale">@price.ToString("C")</span><span class="visually-hidden"> was </span> <s>@full.ToString("C")</s></span>
+            <button class="btn btn-primary" type="submit" disabled="@soldOut">@(soldOut ? "Partly out of stock" : $"Add all {products.Count} to cart")</button>
+        </div>
+    </form>
+</section>

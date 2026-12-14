@@ -1,0 +1,9 @@
+@model AddressFields
+@* Set the prefix of the form, if it has one, with the HtmlFieldPrefix of ViewData. *@
+<div class="col-12"><label class="form-label" asp-for="FullName"></label><input class="form-control" asp-for="FullName" autocomplete="shipping name"><span asp-validation-for="FullName"></span></div>
+<div class="col-12"><label class="form-label" asp-for="Line1"></label><input class="form-control" asp-for="Line1" autocomplete="shipping address-line1"><span asp-validation-for="Line1"></span></div>
+<div class="col-12"><label class="form-label" asp-for="Line2"></label><input class="form-control" asp-for="Line2" autocomplete="shipping address-line2"><span asp-validation-for="Line2"></span></div>
+<div class="col-md-5"><label class="form-label" asp-for="City"></label><input class="form-control" asp-for="City" autocomplete="shipping address-level2"><span asp-validation-for="City"></span></div>
+<div class="col-7 col-md-4"><label class="form-label" asp-for="State"></label><select class="form-select" asp-for="State" asp-items="UsStates.All.Select(s => new SelectListItem(s.Value, s.Key))" autocomplete="shipping address-level1"><option value="">Choose</option></select><span asp-validation-for="State"></span></div>
+<div class="col-5 col-md-3"><label class="form-label" asp-for="PostalCode"></label><input class="form-control" asp-for="PostalCode" inputmode="numeric" autocomplete="shipping postal-code"><span asp-validation-for="PostalCode"></span></div>
+<div class="col-md-6"><label class="form-label" asp-for="Phone"></label><input class="form-control" asp-for="Phone" type="tel" autocomplete="shipping tel"><span asp-validation-for="Phone"></span></div>

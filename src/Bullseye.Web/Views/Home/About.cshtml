@@ -1,0 +1,34 @@
+@using Bullseye.Web.Options
+@model AboutOptions
+@{
+    ViewData["Title"] = "About";
+    ViewData["Description"] = $"About Bullseye, a demo store built by {Model.Name}.";
+}
+<div class="container-xl section">
+    <section class="about-person" aria-labelledby="about-title">
+        <img class="avatar" src="~/images/avatars/archer.svg" alt="" width="180" height="180">
+        <div>
+            <h1 id="about-title">@Model.Name</h1>
+            <p class="lead">@Model.Role</p>
+            @foreach (var paragraph in Model.Bio)
+            {
+                <p>@paragraph</p>
+            }
+            <partial name="_SocialLinks" />
+        </div>
+    </section>
+    <section class="mt-5" aria-labelledby="project-title">
+        <h2 id="project-title">About this project</h2>
+        <p>Bullseye is a demo store. The products, brands and sample reviews are made up, and orders are paid with @StoreCurrency.Name, which are not real money. Everything else works: accounts, stock, payments, returns and email.</p>
+        <dl class="facts">
+            <div><dt>Server</dt><dd>C# on .NET 10, ASP.NET Core MVC, Entity Framework Core</dd></div>
+            <div><dt>Data</dt><dd>PostgreSQL, with full-text search and transactions that hold under parallel orders</dd></div>
+            <div><dt>Browser</dt><dd>Bootstrap, jQuery and Three.js. Apart from the 3D view and the bow size calculator, every page works without JavaScript</dd></div>
+            <div><dt>Quality</dt><dd>Unit, integration and browser tests, running in Docker containers</dd></div>
+        </dl>
+        <p>
+            <a class="btn btn-primary" href="/bow-builder">Try the 3D bow builder</a>
+            <a class="btn btn-outline-dark" href="/shop">Browse the shop</a>
+        </p>
+    </section>
+</div>

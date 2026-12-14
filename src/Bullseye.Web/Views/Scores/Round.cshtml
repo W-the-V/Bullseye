@@ -1,0 +1,75 @@
+@model RoundPage
+@{
+    var round = Model.Round;
+    ViewData["Title"] = round.Name;
+    Layout = "_AccountLayout";
+    string Text(ScoreArrow a) => a.IsX ? "X" : a.Score == 0 ? "M" : a.Score.ToString();
+    var current = round.Arrows.Where(a => a.End == Model.CurrentEnd).ToList();
+    var running = 0;
+}
+<div class="page-head">
+    <h1>@round.Name</h1>
+    <p>@round.Day.ToString("MMMM d, yyyy"), @round.Distance m, @round.FaceSize cm face</p>
+</div>
+<dl class="stats">
+    <div><dt>Score</dt><dd>@Model.Summary.Total of @(Model.Summary.ArrowsShot * 10)</dd></div>
+    <div><dt>Average</dt><dd>@(Model.Summary.ArrowsShot == 0 ? "–" : Model.Summary.Average.ToString("0.00"))</dd></div>
+    <div><dt>Group</dt><dd>@(Model.Summary.GroupRadius is { } radius ? $"{radius:0.0} cm" : "–")</dd></div>
+</dl>
+<div class="round-layout">
+    <svg class="target-face" viewBox="-115 -115 230 230" role="img" aria-label="Target face with the arrows you placed" data-target>
+        <partial name="_TargetFace" model="Model.CurrentEnd > 0 ? current : round.Arrows" />
+    </svg>
+    <div>
+        @if (Model.CurrentEnd > 0)
+        {
+            <form asp-action="SaveEnd" asp-route-id="@round.Id" asp-route-end="@Model.CurrentEnd" method="post" data-submit-once data-end>
+                <h2>End @Model.CurrentEnd of @round.EndCount</h2>
+                <p>Enter X, 10 to 1, or M for a miss.<span class="js-only"> Or tap the target where each arrow landed.</span></p>
+                <div class="end-scores">
+                    @for (var i = 0; i < round.ArrowsPerEnd; i++)
+                    {
+                        var arrow = current.ElementAtOrDefault(i);
+                        <div>
+                            <label class="form-label" for="score-@i">Arrow @(i + 1)</label>
+                            <input class="form-control" id="score-@i" name="scores[@i]" value="@(arrow is null ? "" : Text(arrow))" maxlength="2" pattern="[xXmM]|10|[1-9]" title="X, 10 to 1, or M" autocomplete="off" required>
+                            <input type="hidden" name="positions[@i]" value="@(arrow is { X: { } x, Y: { } y } ? FormattableString.Invariant($"{x:0.####},{y:0.####}") : "")">
+                        </div>
+                    }
+                </div>
+                <button class="btn btn-primary" type="submit">Save end</button>
+                <button class="btn btn-link js-only" type="button" data-clear-end>Clear</button>
+            </form>
+        }
+        else
+        {
+            <p class="lead">Session finished. Well shot.</p>
+        }
+    </div>
+</div>
+@if (round.Arrows.Count > 0)
+{
+    <h2 class="mt-4">Score sheet</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th scope="col">End</th><th scope="col">Arrows</th><th scope="col" class="text-end">End total</th><th scope="col" class="text-end">Running total</th><th scope="col"><span class="visually-hidden">Change</span></th></tr></thead>
+            <tbody>
+                @foreach (var end in round.Arrows.GroupBy(a => a.End).OrderBy(g => g.Key))
+                {
+                    running += end.Sum(a => a.Score);
+                    <tr>
+                        <th scope="row">@end.Key</th>
+                        <td>@string.Join("  ", end.OrderByDescending(a => a.IsX).ThenByDescending(a => a.Score).Select(Text))</td>
+                        <td class="text-end">@end.Sum(a => a.Score)</td>
+                        <td class="text-end">@running</td>
+                        <td class="text-end"><a asp-action="Round" asp-route-id="@round.Id" asp-route-end="@end.Key" aria-label="Edit end @end.Key">Edit</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<div class="d-flex gap-2">
+    <a class="btn btn-outline-dark" asp-action="Index">All sessions</a>
+    <form asp-action="Delete" asp-route-id="@round.Id" method="post" data-confirm="Delete this session and its scores?"><button class="btn btn-outline-danger" type="submit">Delete session</button></form>
+</div>

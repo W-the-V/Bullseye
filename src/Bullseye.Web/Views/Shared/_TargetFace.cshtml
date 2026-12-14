@@ -1,0 +1,10 @@
+@model IEnumerable<ScoreArrow>
+@* The face has a radius of 100 here. Positions are stored with a radius of 1 and the y axis upward. *@
+@foreach (var (radius, css) in new[] { (100, "white"), (90, "white"), (80, "black"), (70, "black"), (60, "blue"), (50, "blue"), (40, "red"), (30, "red"), (20, "gold"), (10, "gold"), (5, "gold") })
+{
+    <circle class="ring ring-@css" r="@radius" />
+}
+@foreach (var arrow in Model.Where(a => a.X is not null && a.Y is not null))
+{
+    <circle class="hit" r="3" cx="@Math.Round(arrow.X!.Value * 100, 1)" cy="@Math.Round(-arrow.Y!.Value * 100, 1)" />
+}

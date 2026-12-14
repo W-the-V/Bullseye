@@ -1,0 +1,11 @@
+@model ReviewSection
+@{ var returnUrl = Model.PageUrl(Model.Reviews.Page); }
+@if (Model.Reviews.TotalCount == 0)
+{
+    <p class="mt-4">No reviews with this rating.</p>
+}
+@foreach (var item in Model.Reviews.Items)
+{
+    <partial name="_ReviewCard" model="new ReviewCard(item, Model.ViewerId, Model.IsAdmin, returnUrl)" />
+}
+<partial name="_PrevNext" model="(Model.Reviews.Page, Model.Reviews.TotalPages, (Func<int, string>)(p => Model.PageUrl(p)))" />

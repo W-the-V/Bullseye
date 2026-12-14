@@ -1,0 +1,27 @@
+@model RegisterModel
+@{ ViewData["Title"] = "Sign up"; Layout = "_AuthLayout"; }
+<h1>Create your account</h1>
+<p>Already have one? <a asp-action="Login">Sign in</a></p>
+<form asp-action="Register" method="post" data-submit-once>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label class="form-label" asp-for="FirstName"></label>
+            <input class="form-control" asp-for="FirstName" autocomplete="given-name">
+            <span asp-validation-for="FirstName"></span>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" asp-for="LastName"></label>
+            <input class="form-control" asp-for="LastName" autocomplete="family-name">
+            <span asp-validation-for="LastName"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Email"></label>
+        <input class="form-control" asp-for="Email" autocomplete="email">
+        <span asp-validation-for="Email"></span>
+    </div>
+    <partial name="_PasswordField" model='("Password", "Password", "new-password", true)' />
+    <partial name="_PasswordField" model='("ConfirmPassword", "Confirm password", "new-password", true)' />
+    <button class="btn btn-primary btn-lg w-100" type="submit">Create account</button>
+</form>

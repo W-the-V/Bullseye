@@ -1,0 +1,70 @@
+@model Order
+@{ var isOwn = User.IsMember() && User.FindUserId() == Model.UserId; }
+<div class="cart-layout">
+    <div>
+        <h2>Items</h2>
+        <ul class="cart-lines">
+            @foreach (var item in Model.Items.OrderBy(i => i.Id))
+            {
+                <li class="cart-line cart-line-static">
+                    <img src="@item.Product.ImageUrl" alt="" width="96" height="96">
+                    <div class="cart-line-info">
+                        @if (item.Product.IsActive)
+                        {
+                            <a href="/shop/@item.Product.Slug">@item.FullName</a>
+                        }
+                        else
+                        {
+                            <span class="fw-semibold">@item.FullName</span>
+                        }
+                        <span>@item.Quantity × @item.UnitPrice.ToString("C")</span>
+                        @if (isOwn && Model.Status == OrderStatus.Delivered && item.Product.IsActive)
+                        {
+                            <span><a href="/shop/@item.Product.Slug#reviews" aria-label="Review @item.ProductName">Write a review</a></span>
+                        }
+                    </div>
+                    <strong class="cart-line-total">@item.LineTotal.ToString("C")</strong>
+                </li>
+            }
+        </ul>
+        @if (Model.Returns.Count > 0)
+        {
+            <h2 class="mt-4">Returns</h2>
+            <ul class="summary-lines">
+                @foreach (var request in Model.Returns.OrderBy(r => r.Id))
+                {
+                    <li>
+                        <span>@string.Join(", ", request.Items.Select(i => $"{i.Quantity} × {Model.Items.First(o => o.Id == i.OrderItemId).FullName}"))@if (!string.IsNullOrEmpty(request.Answer)) {<br><small>From the shop: @request.Answer</small>}</span>
+                        <span class="text-nowrap">@(request.Status switch { ReturnStatus.Requested => "Waiting for our decision", ReturnStatus.Approved => $"Refunded {request.RefundAmount.ToString("C")}", _ => "Declined" })</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    <aside class="summary">
+        <h2>Total</h2>
+        <partial name="_Totals" model="new OrderTotals(Model.Subtotal, Model.Shipping, Model.Tax, Model.BundleDiscount, Model.CodeDiscount, Model.DiscountCode)" />
+        @if (Model.AmountPaid > 0)
+        {
+            <p>@(Model.Status == OrderStatus.Cancelled ? "Refunded in" : "Paid with") @StoreCurrency.Name.</p>
+        }
+        @if (Model.AmountRefunded > 0)
+        {
+            <p>@Model.AmountRefunded.ToString("C") refunded for returns.</p>
+        }
+        <h2>Ships to</h2>
+        <address>
+            @Model.ShippingAddress.FullName<br>
+            @Model.ShippingAddress.Line1<br>
+            @if (!string.IsNullOrEmpty(Model.ShippingAddress.Line2))
+            {
+                @Model.ShippingAddress.Line2<br>
+            }
+            @Model.ShippingAddress.City, @Model.ShippingAddress.State @Model.ShippingAddress.PostalCode
+            @if (!string.IsNullOrEmpty(Model.ShippingAddress.Phone))
+            {
+                <br>@Model.ShippingAddress.Phone
+            }
+        </address>
+    </aside>
+</div>

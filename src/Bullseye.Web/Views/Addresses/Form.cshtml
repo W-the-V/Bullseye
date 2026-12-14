@@ -1,0 +1,16 @@
+@model AddressForm
+@{ ViewData["Title"] = Model.Id is null ? "Add an address" : "Edit address"; Layout = "_AccountLayout"; }
+<h1>@ViewData["Title"]</h1>
+<form class="row g-3 narrow" method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" data-submit-once>
+    <partial name="_AddressFields" model="Model" />
+    @if (Model.IsAlreadyDefault)
+    {
+        <p class="col-12 form-text">This is your default address. To change that, edit another address and make it the default.</p>
+    }
+    else
+    {
+        <div class="col-12"><div class="form-check"><input class="form-check-input" asp-for="IsDefault"><label class="form-check-label" asp-for="IsDefault"></label></div></div>
+    }
+    <div class="col-12"><button class="btn btn-primary" type="submit">Save</button> <a class="btn btn-link" asp-action="Index">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

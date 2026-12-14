@@ -1,0 +1,41 @@
+@model ChartModel
+@{
+    const int bottom = ChartModel.Height - ChartModel.Bottom;
+    var every = Math.Max(1, (int)Math.Ceiling(Model.Points.Count / 8.0));
+    var bar = Math.Round(Math.Min(40, Model.Step * 0.6), 1);
+}
+<svg class="chart" viewBox="0 0 @ChartModel.Width @ChartModel.Height" role="group" aria-label="@Model.Title">
+    @foreach (var part in new[] { 0, 0.5, 1 })
+    {
+        var y = Model.Y(Model.AxisTop * part);
+        <line class="chart-grid" x1="@ChartModel.Left" x2="@(ChartModel.Width - ChartModel.Right)" y1="@y" y2="@y" />
+        @:<text class="chart-label" x="@(ChartModel.Left - 8)" y="@(y + 4)" text-anchor="end">@Model.Format(Model.AxisTop * part)</text>
+    }
+    @if (Model.IsLine)
+    {
+        <polyline class="chart-line" points="@string.Join(' ', Model.Points.Select((p, i) => $"{Model.X(i)},{Model.Y(p.Value)}"))" />
+    }
+    @for (var i = 0; i < Model.Points.Count; i++)
+    {
+        var point = Model.Points[i];
+        var (x, y) = (Model.X(i), Model.Y(point.Value));
+        // The text stays inside the picture at both ends.
+        var anchor = x < 170 ? "start" : x > ChartModel.Width - 170 ? "end" : "middle";
+        <g class="chart-point" tabindex="0" role="img" aria-label="@point.Text">
+            <rect class="chart-hit" x="@Math.Round(x - Model.Step / 2, 1)" y="0" width="@Math.Round(Model.Step, 1)" height="@bottom" />
+            @if (Model.IsLine)
+            {
+                <circle cx="@x" cy="@y" r="4.5" />
+            }
+            else if (point.Value > 0)
+            {
+                <path d="M@(Math.Round(x - bar / 2, 1)) @(bottom)V@(Math.Min(bottom, y + 4))q0 -4 4 -4h@(Math.Round(bar - 8, 1))q4 0 4 4V@(bottom)z" />
+            }
+            <text class="chart-value" x="@x" y="16" text-anchor="@anchor">@point.Text</text>
+        </g>
+        @if ((Model.Points.Count - 1 - i) % every == 0)
+        {
+            @:<text class="chart-label" x="@x" y="@(ChartModel.Height - 8)" text-anchor="middle">@point.Label</text>
+        }
+    }
+</svg>

@@ -1,0 +1,18 @@
+@model Order
+@{ ViewData["Title"] = $"Order {Model.OrderNumber}"; }
+<div class="container-xl section">
+    <div class="page-head">
+        <h1>Order @Model.OrderNumber</h1>
+        <p>Placed <time datetime="@Model.PlacedAt.ToString("yyyy-MM-ddTHH:mm:ssZ")" data-local-time="date">@Model.PlacedAt.ToString("MMMM d, yyyy")</time> <partial name="_OrderStatus" model="Model.Status" /></p>
+    </div>
+    <partial name="_OrderTimeline" model="Model" />
+    <partial name="_OrderBody" model="Model" />
+    @if (!User.IsMember())
+    {
+        <div class="empty mt-4">
+            <h2>Want to return something or buy it again?</h2>
+            <p>Create an account with the same email address. Once you confirm it, this order moves into your account.</p>
+            <a class="btn btn-primary" href="/account/register">Create an account</a>
+        </div>
+    }
+</div>

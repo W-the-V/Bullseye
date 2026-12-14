@@ -1,0 +1,26 @@
+@model DeleteAccountModel
+@{ ViewData["Title"] = "Your data"; Layout = "_AccountLayout"; }
+<div class="narrow">
+    <h1>Your data</h1>
+    <h2>Download a copy</h2>
+    <p>Everything we store about you, in one file: your profile, orders, reviews and votes, addresses, wish list, gift cards, scores and appointments.</p>
+    <form asp-action="Export" method="post"><button class="btn btn-dark" type="submit">Download</button></form>
+    <h2 class="mt-5">Delete your account</h2>
+    @if (User.IsDemo())
+    {
+        <p>Demo accounts are deleted by themselves after 24 hours.</p>
+    }
+    else if (User.IsInRole(Roles.Admin))
+    {
+        <p>An admin account cannot be deleted here.</p>
+    }
+    else
+    {
+        <p>This removes your profile, reviews, balance and everything else on your account. Orders are kept for the shop's books, without your name and address. It cannot be undone.</p>
+        <form asp-action="Delete" method="post" data-submit-once data-confirm="Delete your account for good?">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <partial name="_PasswordField" model='("Password", "Your password", "current-password", false)' />
+            <button class="btn btn-danger" type="submit">Delete my account</button>
+        </form>
+    }
+</div>

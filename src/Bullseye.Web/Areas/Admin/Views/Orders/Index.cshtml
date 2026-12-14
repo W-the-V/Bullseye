@@ -1,0 +1,33 @@
+@model OrdersPage
+@{ ViewData["Title"] = "Orders, admin"; }
+<div class="section-head">
+    <h1>Orders</h1>
+    @if (!Access.IsTour(User))
+    {
+        <a class="btn btn-outline-dark" asp-action="Export" asp-route-status="@Model.Status" asp-route-q="@Model.Search"><i class="bi bi-download" aria-hidden="true"></i> Download as CSV</a>
+    }
+</div>
+<form class="d-flex gap-2 mb-3 narrow" method="get" asp-action="Index" role="search">
+    @if (Model.Status is { } chosen)
+    {
+        <input type="hidden" name="status" value="@chosen">
+    }
+    <input class="form-control" type="search" name="q" value="@Model.Search" maxlength="100" placeholder="Order number, name or email" aria-label="Search orders by number, name or email">
+    <button class="btn btn-dark" type="submit">Search</button>
+</form>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm @(Model.Status is null ? "btn-dark" : "btn-outline-dark")" asp-action="Index" asp-route-q="@Model.Search">All</a>
+    @foreach (var status in Enum.GetValues<OrderStatus>())
+    {
+        <a class="btn btn-sm @(Model.Status == status ? "btn-dark" : "btn-outline-dark")" asp-action="Index" asp-route-status="@status" asp-route-q="@Model.Search">@status.Label()</a>
+    }
+</div>
+@if (Model.Orders.TotalCount == 0)
+{
+    <p>No orders here.</p>
+}
+else
+{
+    <partial name="_OrderTable" model="Model.Orders.Items" />
+}
+<partial name="_Pager" model="(Model.Orders.Page, Model.Orders.TotalPages)" />

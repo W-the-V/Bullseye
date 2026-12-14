@@ -1,0 +1,39 @@
+@model CustomersPage
+@{ ViewData["Title"] = "Customers, admin"; }
+<h1>Customers</h1>
+<form class="d-flex gap-2 mb-3 narrow" method="get" asp-action="Index" role="search">
+    <input type="hidden" name="kind" value="@Model.Kind">
+    <input class="form-control" type="search" name="q" value="@Model.Search" maxlength="100" placeholder="Name or email" aria-label="Search customers by name or email">
+    <button class="btn btn-dark" type="submit">Search</button>
+</form>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    @foreach (var (kind, label) in new[] { (CustomerKind.Member, "Accounts"), (CustomerKind.Guest, "Guests"), (CustomerKind.Demo, "Demo visitors") })
+    {
+        <a class="btn btn-sm @(Model.Kind == kind ? "btn-dark" : "btn-outline-dark")" asp-action="Index" asp-route-kind="@kind" asp-route-q="@Model.Search" aria-current="@(Model.Kind == kind ? "true" : null)">@label</a>
+    }
+</div>
+@if (Model.Customers.TotalCount == 0)
+{
+    <p>No customers here.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th scope="col">Customer</th><th scope="col">Email</th><th scope="col">Joined</th><th scope="col" class="text-end">Orders</th><th scope="col" class="text-end">Spent</th></tr></thead>
+            <tbody>
+                @foreach (var customer in Model.Customers.Items)
+                {
+                    <tr>
+                        <td><a class="fw-semibold" asp-action="Details" asp-route-id="@customer.Id">@customer.Name</a></td>
+                        <td class="cut" title="@customer.Email">@customer.Email</td>
+                        <td class="text-nowrap">@customer.JoinedAt.ToString("MMM d, yyyy")</td>
+                        <td class="text-end">@customer.Orders</td>
+                        <td class="text-end">@customer.Spent.ToString("C")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<partial name="_Pager" model="(Model.Customers.Page, Model.Customers.TotalPages)" />

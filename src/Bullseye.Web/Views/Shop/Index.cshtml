@@ -1,0 +1,151 @@
+@model ShopPage
+@{
+    var filter = Model.Filter;
+    var results = Model.Results;
+    var searched = !string.IsNullOrWhiteSpace(filter.Search);
+    var heading = searched ? $"Results for “{filter.Search}”" : Model.CurrentCategory?.Name ?? "All products";
+    var applied = new List<(string Label, string Key)>();
+    if (Model.CurrentCategory is not null) { applied.Add((Model.CurrentCategory.Name, "category")); }
+    if (filter.Skill is { } level && level != SkillLevel.Any) { applied.Add((level.ToString(), "skill")); }
+    if (filter.MinPrice is { } from) { applied.Add(($"From {from:C0}", "min")); }
+    if (filter.MaxPrice is { } to) { applied.Add(($"Up to {to:C0}", "max")); }
+    if (filter.MinRating is { } least) { applied.Add(($"{least} stars and up", "rating")); }
+    if (filter.InStockOnly) { applied.Add(("In stock", "stock")); }
+    string Without(string key) => "/shop" + QueryString.Create(filter.ToRouteValues(1).Where(v => v.Key != key)!);
+    ViewData["Title"] = heading;
+    ViewData["Description"] = Model.CurrentCategory?.Description;
+    ViewData["Canonical"] = Model.CurrentCategory is { } shown ? $"/shop?category={shown.Slug}" : "/shop";
+    ViewData["NoIndex"] = !string.IsNullOrWhiteSpace(filter.Search);
+}
+<div class="container-xl section">
+    <div class="page-head">
+        <h1>@heading</h1>
+        @if (!searched && Model.CurrentCategory is { } current)
+        {
+            <p>@current.Description</p>
+        }
+    </div>
+    <div class="shop-layout">
+        <aside>
+            <button class="btn btn-outline-dark w-100 d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#filters" aria-expanded="false" aria-controls="filters">Filter and sort@(applied.Count > 0 ? $" ({applied.Count} on)" : "")</button>
+            <form class="collapse filters" id="filters" action="/shop" method="get" data-filters>
+                @if (!string.IsNullOrWhiteSpace(filter.Search))
+                {
+                    <input type="hidden" name="q" value="@filter.Search">
+                }
+                <div>
+                    <label class="form-label" for="sort">Sort by</label>
+                    <select class="form-select" id="sort" name="sort">
+                        @foreach (var (value, label) in new[] { (ProductSort.Featured, string.IsNullOrWhiteSpace(filter.Search) ? "Featured" : "Best match"), (ProductSort.PriceLowToHigh, "Price, low to high"), (ProductSort.PriceHighToLow, "Price, high to low"), (ProductSort.TopRated, "Top rated"), (ProductSort.Newest, "Newest"), (ProductSort.Name, "Name") })
+                        {
+                            <option value="@value" selected="@(filter.Sort == value)">@label</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="category">Category</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="">All</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Slug" selected="@(filter.Category == category.Slug)">@category.Name</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="skill">Skill level</label>
+                    <select class="form-select" id="skill" name="skill">
+                        @foreach (var skill in Enum.GetValues<SkillLevel>())
+                        {
+                            <option value="@(skill == SkillLevel.Any ? "" : skill)" selected="@(filter.Skill == skill)">@skill</option>
+                        }
+                    </select>
+                </div>
+                <fieldset>
+                    <legend class="form-label">Price</legend>
+                    <div class="price-range">
+                        <input class="form-control" type="number" name="min" min="0" step="1" value="@filter.MinPrice?.ToString("0.##")" placeholder="Min" aria-label="Minimum price in @StoreCurrency.Name">
+                        <input class="form-control" type="number" name="max" min="0" step="1" value="@filter.MaxPrice?.ToString("0.##")" placeholder="Max" aria-label="Maximum price in @StoreCurrency.Name">
+                    </div>
+                </fieldset>
+                <div>
+                    <label class="form-label" for="rating">Rating</label>
+                    <select class="form-select" id="rating" name="rating">
+                        <option value="">Any</option>
+                        @foreach (var stars in new[] { 4, 3 })
+                        {
+                            <option value="@stars" selected="@(filter.MinRating == stars)">@stars stars and up</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="stock" name="stock" value="true" checked="@filter.InStockOnly">
+                    <label class="form-check-label" for="stock">In stock only</label>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-dark flex-fill" type="submit">Apply</button>
+                    <a class="btn btn-link" href="/shop">Clear</a>
+                </div>
+            </form>
+        </aside>
+        <div>
+            @if (results.IsApproximate)
+            {
+                <p>Nothing matches “@filter.Search” exactly. These come close.</p>
+            }
+            @if (applied.Count > 0)
+            {
+                <ul class="chips" aria-label="Filters that are on">
+                    @foreach (var (label, key) in applied)
+                    {
+                        <li><a href="@Without(key)" aria-label="Remove the filter @label">@label<i class="bi bi-x-lg" aria-hidden="true"></i></a></li>
+                    }
+                </ul>
+            }
+            <p class="result-count">@results.TotalCount @(results.TotalCount == 1 ? "product" : "products")</p>
+            @if (results.TotalCount == 0)
+            {
+                <div class="empty">
+                    <h2>No products match</h2>
+                    @if (searched && filter.Search!.Contains("gift", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <p>Looking for a gift card? Buy one from your balance and pass on the code.</p>
+                        <a class="btn btn-primary" href="/gift-cards">Gift cards</a>
+                    }
+                    else
+                    {
+                        <p>@(applied.Count > 0 ? "Try it with fewer filters, or look through a category." : "Try another word, or look through a category.")</p>
+                        <ul class="chips">
+                            @foreach (var category in Model.Categories)
+                            {
+                                <li><a href="/shop?category=@category.Slug">@category.Name</a></li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="product-grid product-grid-3">
+                    @foreach (var product in results.Items)
+                    {
+                        <partial name="_ProductCard" model="product" />
+                    }
+                </div>
+            }
+            @if (results.TotalPages > 1)
+            {
+                <nav aria-label="Pages" class="mt-4">
+                    <ul class="pagination">
+                        @for (var i = 1; i <= results.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == results.Page ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", "Shop")@QueryString.Create(filter.ToRouteValues(i)!)" aria-label="Page @i" aria-current="@(i == results.Page ? "page" : null)">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>

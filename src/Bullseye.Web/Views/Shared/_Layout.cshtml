@@ -1,0 +1,170 @@
+@inject SiteLinks Links
+@inject AdminAccess Access
+@inject Microsoft.Extensions.Options.IOptions<Bullseye.Web.Options.AboutOptions> About
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(ViewData["Title"] is string title ? $"{title} | Bullseye" : "Bullseye | Archery equipment")</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Bows, arrows, targets and accessories for every archer.")">
+    @if (ViewData["Canonical"] is string canonical)
+    {
+        <link rel="canonical" href="@Links.Absolute(canonical)">
+        <meta property="og:url" content="@Links.Absolute(canonical)">
+    }
+    @if (ViewData["NoIndex"] is true)
+    {
+        <meta name="robots" content="noindex">
+    }
+    <meta property="og:site_name" content="Bullseye">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="@(ViewData["Title"] ?? "Bullseye, archery equipment")">
+    <meta property="og:description" content="@(ViewData["Description"] ?? "Bows, arrows, targets and accessories for every archer.")">
+    <meta property="og:image" content="@Links.Absolute("/images/share.png")">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#15181b">
+    <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg">
+    @* Not "~/": site.css asks for the font by this plain name, so a fingerprinted one would be loaded twice. *@
+    <link rel="preload" href="/lib/archivo/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/site.css">
+</head>
+<body>
+    <a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-bs-theme="dark">
+        <nav class="navbar navbar-expand-lg" aria-label="Main">
+            <div class="container-xl">
+                <a class="navbar-brand" href="/"><img src="~/images/favicon.svg" width="32" height="32" alt="">Bullseye</a>
+                <form class="site-search" action="/shop" method="get" role="search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input class="form-control" type="search" name="q" maxlength="100" placeholder="Search bows, arrows, gear" aria-label="Search products" value="@(Context.Request.Path == "/shop" ? Context.Request.Query["q"].ToString() : "")" autocomplete="off" data-suggest-url="/search/suggest">
+                    <div class="suggestions" hidden></div>
+                </form>
+                <div class="header-tools d-flex align-items-center gap-1 order-lg-3">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <vc:wallet-badge />
+                    }
+                    <vc:cart-badge />
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menu">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="collapse navbar-collapse" id="nav">
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (Access.CanOpen(User))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a></li>
+                            }
+                            <li class="nav-item dropdown">
+                                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><vc:account-avatar />@(User.IsGuest() ? "Guest" : "Account")</button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="/orders">Orders</a></li>
+                                    <li><a class="dropdown-item" href="/wallet">Balance</a></li>
+                                    @if (User.IsGuest())
+                                    {
+                                        <li><a class="dropdown-item" href="/account/register">Create an account</a></li>
+                                        <li><a class="dropdown-item" href="/account/login">Sign in to your account</a></li>
+                                    }
+                                    else
+                                    {
+                                        <li><a class="dropdown-item" href="/wishlist">Wish list</a></li>
+                                        <li><a class="dropdown-item" href="/scores">Scores</a></li>
+                                        <li><a class="dropdown-item" href="/account/profile">Profile and settings</a></li>
+                                    }
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                            <button class="dropdown-item" type="submit">Sign out</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register">Sign up</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <nav class="category-bar" aria-label="Categories">
+            <div class="container-xl">
+                <vc:category-links css-class="category-links" />
+                <ul class="category-links category-extras">
+                    <li><a href="/bow-builder" aria-current="@(Context.Request.Path.StartsWithSegments("/bow-builder") ? "page" : null)"><i class="bi bi-badge-3d" aria-hidden="true"></i>Bow builder</a></li>
+                    @foreach (var (path, label) in new[] { ("/packages", "Packages"), ("/tools", "Tools"), ("/workshop", "Workshop") })
+                    {
+                        <li><a href="@path" aria-current="@(Context.Request.Path.StartsWithSegments(path) ? "page" : null)">@label</a></li>
+                    }
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+        <partial name="_Notices" />
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container-xl">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <p class="footer-brand">Bullseye</p>
+                    <p>Equipment for archers, from the first arrow to the final end.</p>
+                    @* Placeholders are fine on the About page, but not on every page. *@
+                    @if (About.Value.IsFilledIn)
+                    {
+                        <partial name="_SocialLinks" />
+                    }
+                </div>
+                <div class="col-6 col-md-2">
+                    <h2>Shop</h2>
+                    <vc:category-links css-class="footer-links" />
+                </div>
+                <div class="col-6 col-md-3">
+                    <h2>More</h2>
+                    <ul class="footer-links">
+                        <li><a href="/bow-builder">3D bow builder</a></li>
+                        <li><a href="/packages">Packages</a></li>
+                        <li><a href="/tools">Archery tools</a></li>
+                        <li><a href="/workshop">Workshop appointments</a></li>
+                        <li><a href="/gift-cards">Gift cards</a></li>
+                        <li><a href="/help">Help</a></li>
+                        <li><a href="/help#returns">Returns</a></li>
+                        <li><a href="/help#privacy">Privacy</a></li>
+                        <li><a href="/about">About</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-2">
+                    <h2>Account</h2>
+                    <ul class="footer-links">
+                        <li><a href="/orders">Orders</a></li>
+                        <li><a href="/wishlist">Wish list</a></li>
+                        <li><a href="/reviews">Your reviews</a></li>
+                        <li><a href="/wallet">Balance</a></li>
+                        <li><a href="/account/profile">Profile</a></li>
+                        <li><a href="/cart">Cart</a></li>
+                    </ul>
+                </div>
+            </div>
+            <p class="footer-note">Demo store: products, brands and sample reviews are fictional. Orders are paid with @StoreCurrency.Name, which are not real money.</p>
+        </div>
+    </footer>
+
+    <div id="compare-bar"><vc:compare-bar /></div>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" aria-live="polite"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

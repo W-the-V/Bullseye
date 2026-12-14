@@ -1,0 +1,41 @@
+@model PagedResult<ReturnRequest>
+@{ ViewData["Title"] = "Returns, admin"; }
+<h1>Returns</h1>
+@if (Model.TotalCount == 0)
+{
+    <div class="empty"><h2>No returns</h2><p>Requests from customers show up here.</p></div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th scope="col">Order</th><th scope="col">Items</th><th scope="col">Reason</th><th scope="col" class="text-end">Refund</th><th scope="col">Decision</th></tr></thead>
+            <tbody>
+                @foreach (var request in Model.Items)
+                {
+                    <tr>
+                        <td><a class="fw-semibold" asp-controller="Orders" asp-action="Details" asp-route-id="@request.Order.OrderNumber">@request.Order.OrderNumber</a><br><small>@request.CreatedAt.ToString("MMM d, yyyy")</small></td>
+                        <td>@string.Join(", ", request.Items.Select(i => $"{i.Quantity} × {i.OrderItem.FullName}"))</td>
+                        <td class="text-break">@request.Reason</td>
+                        <td class="text-end">@request.RefundAmount.ToString("C")</td>
+                        <td>
+                            @if (request.Status == ReturnStatus.Requested)
+                            {
+                                <form class="d-flex flex-wrap gap-2" asp-action="Decide" asp-route-id="@request.Id" method="post" data-submit-once>
+                                    <input class="form-control form-control-sm" name="answer" maxlength="@ReturnRequest.MaxAnswerLength" placeholder="Message to the customer (optional)" aria-label="Message to the customer about order @request.Order.OrderNumber">
+                                    <button class="btn btn-sm btn-dark" type="submit" name="approve" value="true">Approve and refund</button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" name="approve" value="false">Decline</button>
+                                </form>
+                            }
+                            else
+                            {
+                                @request.Status<br><small>@request.Answer</small>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model="(Model.Page, Model.TotalPages)" />
+}

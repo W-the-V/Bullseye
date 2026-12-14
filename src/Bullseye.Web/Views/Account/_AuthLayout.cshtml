@@ -1,0 +1,9 @@
+@{ Layout = "_Layout"; }
+<div class="auth">
+    <div class="auth-panel">@RenderBody()</div>
+    <div class="auth-art" aria-hidden="true"><img src="~/images/hero-target.svg" alt="" width="800" height="800"></div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @await RenderSectionAsync("Scripts", required: false)
+}

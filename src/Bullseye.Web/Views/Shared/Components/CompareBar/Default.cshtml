@@ -1,0 +1,29 @@
+@model IReadOnlyList<Product>
+@{
+    // Drawn again after a request from the page's script, whose own address is not the page's.
+    var request = ViewContext.HttpContext.Request;
+    var backTo = request.IsAjax() && request.HasFormContentType && request.Form["returnUrl"] is [{ Length: > 0 } sent] ? sent : request.Path + request.QueryString;
+}
+@if (Model.Count > 0)
+{
+    <aside class="compare-bar" aria-label="Products to compare">
+        <div class="container-xl">
+            @foreach (var product in Model)
+            {
+                <img src="@product.ImageUrl" alt="@product.Name" title="@product.Name" data-compared="@product.Id" width="44" height="44">
+            }
+            @if (Model.Count > 1)
+            {
+                <a class="btn btn-primary btn-sm" href="/compare">Compare @Model.Count products</a>
+            }
+            else
+            {
+                <span>Pick another product to compare</span>
+            }
+            <form asp-antiforgery="true" action="/compare/clear" method="post" data-compare-clear>
+                <input type="hidden" name="returnUrl" value="@backTo">
+                <button class="btn btn-link btn-sm" type="submit">Clear</button>
+            </form>
+        </div>
+    </aside>
+}
