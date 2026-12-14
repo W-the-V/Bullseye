@@ -42,7 +42,7 @@ services:
       - no-new-privileges:true
 
   db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: bullseye
