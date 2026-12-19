@@ -47,6 +47,7 @@
 
     # First admin, created at the first start. Afterwards clear AdminPassword and run setup again.
     # The admin must turn on two-step sign-in before the admin area opens.
+    # At least 12 characters, and not one found in a known data breach: the app checks both.
     AdminEmail          = ''
     AdminPassword       = ''
 

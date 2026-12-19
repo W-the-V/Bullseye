@@ -50,6 +50,8 @@ Assert-Setting PostgresServerName '^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$'
 Assert-Setting PostgresPassword '^[A-Za-z0-9]{16,}$'
 Assert-Setting EmailHost
 Assert-Setting EmailFromAddress '@'
+# The app checks the same rules at startup, and does not start when the admin cannot be created.
+if ($s.AdminPassword -and $s.AdminPassword.Length -lt 12) { throw "AdminPassword needs at least 12 characters." }
 if ($s.PostgresServerName -match 'change-me') { throw "Choose your own PostgresServerName." }
 if ($s.MaxReplicas -gt 1) { Write-Warning "Rate limits are counted in each copy. Keep MaxReplicas at 1." }
 
