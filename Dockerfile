@@ -11,8 +11,9 @@ COPY src/ src/
 RUN dotnet publish src/Bullseye.Web -c Release --no-restore -o /app -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+# Apply Alpine security fixes that the base image has not picked up yet, so the image scan stays clean.
 # Currency and date formats need ICU, which the Alpine image leaves out.
-RUN apk add --no-cache icu-libs
+RUN apk upgrade --no-cache && apk add --no-cache icu-libs
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
     ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_EnableDiagnostics=0
