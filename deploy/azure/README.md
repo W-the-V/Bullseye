@@ -53,32 +53,42 @@ You need the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli
 
 ## Your own domain
 
-The default address, `bullseye.<random>.<region>.azurecontainerapps.io`, can't be changed. A subdomain you own, such as `bullseye.walterhills.dev`, gets a free certificate from Azure.
+The default address, `bullseye.<random>.<region>.azurecontainerapps.io`, can't be changed. A domain you own, such as `bullseye-demo.com`, gets a free certificate from Azure. A root domain can't use a CNAME record, so it points at the environment's IP address instead.
 
 1. Get the values for the DNS records:
+
+   ```powershell
+   az containerapp env show -g bullseye-demo -n bullseye-env --query properties.staticIp -o tsv
+   ```
 
    ```powershell
    az containerapp show -g bullseye-demo -n bullseye --query "{target:properties.configuration.ingress.fqdn, verification:properties.customDomainVerificationId}"
    ```
 
-2. Where your domain's DNS is managed, add two records, using `bullseye` as the subdomain:
+2. Where the domain's DNS is managed, add these records. Use a TTL of 5 minutes while you set it up.
 
    | Type | Name | Value |
    | --- | --- | --- |
-   | CNAME | `bullseye` | the `target` from step 1 |
-   | TXT | `asuid.bullseye` | the `verification` from step 1 |
+   | A | `@` | the IP address from step 1 |
+   | TXT | `asuid` | the `verification` from step 1 |
+   | CNAME | `www` | the `target` from step 1 (optional) |
+   | TXT | `asuid.www` | the `verification` from step 1 (optional) |
 
-3. Once they resolve (`nslookup bullseye.walterhills.dev`), add the domain and its certificate. The certificate takes a few minutes.
+   With Cloudflare, set the A and CNAME records to "DNS only", or Azure can't issue the certificate.
+
+3. Once they resolve (`nslookup bullseye-demo.com`), add the domain and its certificate. The certificate takes a few minutes. A root domain is checked over HTTP, a subdomain through its CNAME.
 
    ```powershell
-   az containerapp hostname add -g bullseye-demo -n bullseye --hostname bullseye.walterhills.dev
+   az containerapp hostname add -g bullseye-demo -n bullseye --hostname bullseye-demo.com
    ```
 
    ```powershell
-   az containerapp hostname bind -g bullseye-demo -n bullseye --hostname bullseye.walterhills.dev --environment bullseye-env --validation-method CNAME
+   az containerapp hostname bind -g bullseye-demo -n bullseye --hostname bullseye-demo.com --environment bullseye-env --validation-method HTTP
    ```
 
-4. Set `CustomDomain = 'bullseye.walterhills.dev'` in `settings.psd1` and run `setup.ps1`. The app then accepts that name and uses it in email links. The old address keeps working.
+   For `www`, run both again with `--hostname www.bullseye-demo.com` and `--validation-method CNAME`.
+
+4. Set `CustomDomain = 'bullseye-demo.com'` in `settings.psd1` and run `setup.ps1`. The app then accepts that name and uses it in email links. The old address keeps working.
 
 ## Later
 

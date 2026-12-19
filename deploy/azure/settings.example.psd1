@@ -27,7 +27,8 @@
     MinReplicas         = 0
     MaxReplicas         = 1
 
-    # Optional. Bind the domain first (README, "Your own domain"), then set it here and run setup.ps1.
+    # Optional, such as bullseye-demo.com (www. is allowed too). Bind it first (README, "Your own domain"),
+    # then set it here and run setup.ps1.
     CustomDomain        = ''
 
     # SMTP for account emails. The app does not start without EmailHost and EmailFromAddress.

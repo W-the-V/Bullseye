@@ -108,7 +108,9 @@ $environment = Invoke-Az containerapp env show -g $rg -n $s.EnvironmentName -o j
 
 $defaultHost = "$($s.ContainerAppName).$($environment.properties.defaultDomain)"
 $publicHost = if ($s.CustomDomain) { $s.CustomDomain } else { $defaultHost }
-$allowedHosts = (@($defaultHost, $s.CustomDomain, 'localhost') | Where-Object { $_ }) -join ';'
+# A root domain (example.com) usually has www.example.com in front of it as well.
+$wwwHost = if ($s.CustomDomain -and ($s.CustomDomain.Split('.').Count -eq 2)) { "www.$($s.CustomDomain)" } else { $null }
+$allowedHosts = (@($defaultHost, $s.CustomDomain, $wwwHost, 'localhost') | Where-Object { $_ }) -join ';'
 
 $connectionString = "Host=$($s.PostgresServerName).postgres.database.azure.com;Database=bullseye;" +
     "Username=$($s.PostgresAdminUser);Password=$($s.PostgresPassword);SSL Mode=Require"
