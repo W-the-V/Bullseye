@@ -2,7 +2,8 @@ version: 2
 updates:
   - package-ecosystem: nuget
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -19,17 +20,20 @@ updates:
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
   - package-ecosystem: docker
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
     ignore:
       # The runtime image must match the target framework. Upgrade .NET by hand, everything together.
       - dependency-name: "dotnet/*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: docker-compose
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
     ignore:
       # A new major PostgreSQL cannot open an existing data volume without pg_upgrade.
       - dependency-name: "postgres"

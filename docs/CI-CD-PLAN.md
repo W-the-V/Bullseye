@@ -111,7 +111,7 @@ Then, in the repository settings, protect `main`: require a pull request, and re
 
 About two hours.
 
-1. Done: `.github/dependabot.yml` with weekly updates for `nuget`, `docker`, `docker-compose` and `github-actions`. Group minor and patch updates.
+1. Done: `.github/dependabot.yml` with monthly updates for `nuget`, `docker`, `docker-compose` and `github-actions`, at most 3 open pull requests each. Group minor and patch updates.
 2. Turn on secret scanning and push protection, where your plan has them.
 3. Turn on CodeQL's default setup for C# and JavaScript, where your plan has it.
 4. Pin every action to a full commit SHA, with the version in a comment. A tag can be moved to different code; a SHA cannot. Dependabot keeps SHAs current. The examples here use tags only to stay readable.
