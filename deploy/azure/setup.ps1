@@ -61,7 +61,10 @@ Invoke-Az extension add --name containerapp --upgrade --only-show-errors | Out-N
 foreach ($provider in 'Microsoft.App', 'Microsoft.OperationalInsights', 'Microsoft.DBforPostgreSQL') {
     Invoke-Az provider register --namespace $provider --wait | Out-Null
 }
-Invoke-Az group create --name $rg --location $s.Location --only-show-errors | Out-Null
+# The group's own location only stores its metadata, so an existing group in another region is fine.
+if (-not (Test-AzResource group show --name $rg)) {
+    Invoke-Az group create --name $rg --location $s.Location --only-show-errors | Out-Null
+}
 
 # Database. Burstable B1ms is the smallest size, and free for 12 months on a new Azure account.
 # "0.0.0.0" allows connections from Azure services only, which includes the container app.

@@ -76,7 +76,10 @@ $rgId = "/subscriptions/$($s.SubscriptionId)/resourceGroups/$rg"
 Write-Host "Preparing the subscription..."
 Invoke-Az extension add --name communication --upgrade --only-show-errors | Out-Null
 Invoke-Az provider register --namespace Microsoft.Communication --wait | Out-Null
-Invoke-Az group create --name $rg --location $s.Location --only-show-errors | Out-Null
+# The group's own location only stores its metadata, so an existing group in another region is fine.
+if (-not (Test-AzResource group show --name $rg)) {
+    Invoke-Az group create --name $rg --location $s.Location --only-show-errors | Out-Null
+}
 
 # Email service and its free Azure managed domain.
 if (Test-AzResource communication email show -g $rg -n $emailServiceName) {
