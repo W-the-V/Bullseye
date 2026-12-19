@@ -23,7 +23,7 @@ public class ReturnsController(ApplicationDbContext db, ReturnService returns) :
     {
         if (!ModelState.IsValid)
         {
-            Notify(false, $"Not decided: a message can have at most {ReturnRequest.MaxAnswerLength} characters.");
+            Notify(false, $"Not saved: a message can be at most {ReturnRequest.MaxAnswerLength} characters long.");
             return RedirectToAction(nameof(Index));
         }
 
@@ -33,7 +33,7 @@ public class ReturnsController(ApplicationDbContext db, ReturnService returns) :
             await AuditAsync($"{(approve == true ? "Approved" : "Declined")} return {id}");
         }
 
-        Notify(done, done ? $"Return {(approve == true ? "approved and refunded" : "declined")}." : "This return has been decided already.");
+        Notify(done, done ? $"Return {(approve == true ? "approved and refunded" : "declined")}." : "This return has already been decided.");
         return RedirectToAction(nameof(Index));
     }
 }

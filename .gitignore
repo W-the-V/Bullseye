@@ -41,6 +41,7 @@ coverage*.xml
 appsettings.Local.json
 appsettings.Production.json
 secrets.json
+deploy/azure/settings.psd1
 *.pfx
 *.pem
 *.key

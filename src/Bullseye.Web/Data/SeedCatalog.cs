@@ -33,7 +33,7 @@ public static class SeedCatalog
 
         Product(recurve, "Fledgling 62 Takedown Recurve", "Greywater", 119.00m, 24, "recurve-red", SkillLevel.Beginner, true,
             "A light 62-inch takedown bow that makes first lessons easy.",
-            "Our most recommended first bow. The limbs bolt on by hand, so you can move up in draw weight as you get stronger without replacing the riser. Bushings are fitted for a sight and stabilizer when you are ready for them.",
+            "Our most recommended first bow. The limbs bolt on by hand, so you can move up in draw weight as you get stronger without replacing the riser. Bushings are fitted for a sight and stabilizer when you’re ready for them.",
             "Bow length: 62 in\nDraw weight: 20 lb at 28 in\nHand: Right\nRiser: Laminated hardwood\nBrace height: 7.5–8.25 in");
         Product(recurve, "Meridian 68 Olympic Recurve", "Aurelian", 549.00m, 8, "recurve-blue", SkillLevel.Advanced, true,
             "Machined riser and carbon limbs for competition, with sight and long rod.",
@@ -63,7 +63,7 @@ public static class SeedCatalog
 
         Product(traditional, "Warden English Longbow", "Hollow Oak", 329.00m, 7, "longbow-yew", SkillLevel.Intermediate, true,
             "A 72-inch longbow with a classic D-section and horn-style nocks.",
-            "Hand-tillered from a hickory back and a warm, resinous belly wood. There is no shelf and no arrow rest, only a leather grip and your knuckle.",
+            "Hand-tillered from a hickory back and a warm, resinous belly wood. There’s no shelf and no arrow rest, only a leather grip and your knuckle.",
             "Bow length: 72 in\nDraw weight: 45 lb at 28 in\nHand: Either\nProfile: D-section\nString: Continuous loop");
         Product(traditional, "Fenland Flatbow", "Hollow Oak", 249.00m, 9, "longbow-dark", SkillLevel.Beginner, false,
             "A forgiving flatbow with a small shelf for new traditional archers.",
@@ -71,7 +71,7 @@ public static class SeedCatalog
             "Bow length: 68 in\nDraw weight: 30 lb at 28 in\nHand: Right\nBacking: Clear fiberglass");
         Product(traditional, "Steppe Horsebow", "Hollow Oak", 199.00m, 0, "horsebow", SkillLevel.Intermediate, false,
             "A short, fast bow for mounted archery and thumb draw.",
-            "Reflexed tips store a lot of energy in a 52-inch bow. It is light, symmetrical, and shoots from either side.",
+            "Reflexed tips store a lot of energy in a 52-inch bow. It’s light, symmetrical, and shoots from either side.",
             "Bow length: 52 in\nDraw weight: 35 lb at 28 in\nHand: Either\nGrip: Wrapped leather");
 
         Product(arrows, "Kestrel Carbon Arrows, 12 pack", "Straightline", 89.00m, 40, "arrows-carbon", SkillLevel.Intermediate, true,
@@ -80,7 +80,7 @@ public static class SeedCatalog
             "Quantity: 12\nSpine: 500\nLength: 30 in\nStraightness: ±0.003 in\nPoints: 100 gr, screw-in");
         Product(arrows, "Range Day Aluminum Arrows, 12 pack", "Straightline", 64.00m, 32, "arrows-aluminum", SkillLevel.Beginner, false,
             "Durable club arrows that can be straightened and shot again.",
-            "The standard choice for lessons and indoor leagues. The wider shaft catches line calls and is easy to pull from a fresh butt.",
+            "The standard choice for lessons and indoor leagues. The wide shaft is more likely to touch a scoring line, and pulls easily from a new target.",
             "Quantity: 12\nSpine: 1816\nLength: 29 in\nPoints: Glue-in, NIBB");
         Product(arrows, "Cedar Feathered Arrows, 6 pack", "Hollow Oak", 72.00m, 18, "arrows-wood", SkillLevel.Any, false,
             "Hand-fletched cedar shafts for traditional bows.",
@@ -110,7 +110,7 @@ public static class SeedCatalog
 
         Product(accessories, "Wayfarer Leather Hip Quiver", "Hollow Oak", 94.00m, 13, "quiver", SkillLevel.Any, true,
             "Full-grain leather with a pocket for your tab and scorecard.",
-            "Sits at the hip and tilts slightly forward, so arrows are easy to reach and do not swing when you walk. Fits belts up to two inches.",
+            "Sits at the hip and tilts slightly forward, so arrows are easy to reach and don’t swing when you walk. Fits belts up to two inches.",
             "Capacity: 12 arrows\nMaterial: Vegetable-tanned leather\nHand: Either");
         Product(accessories, "Three-Strap Leather Armguard", "Hollow Oak", 34.00m, 30, "armguard", SkillLevel.Any, false,
             "Forearm protection that stays put and wears in nicely.",
@@ -130,7 +130,7 @@ public static class SeedCatalog
             "Extension: 9 in\nAdjustment: 0.001 in per click\nMount: Standard two-screw");
         Product(accessories, "Carbon Long Rod Stabilizer", "Aurelian", 84.00m, 10, "stabilizer", SkillLevel.Intermediate, false,
             "A stiff 28-inch rod with stackable end weights.",
-            "Slows the bow's movement while you aim and damps it after the shot. Add or remove the threaded weights until the balance feels right.",
+            "Slows the bow’s movement while you aim and damps it after the shot. Add or remove the threaded weights until the balance feels right.",
             "Length: 28 in\nThread: 5/16-24\nEnd weights: 3 × 1 oz");
         Product(accessories, "Hardshell Bow Case", "Greywater", 119.00m, 9, "bow-case", SkillLevel.Any, false,
             "Crush-resistant case with foam lining and lockable latches.",

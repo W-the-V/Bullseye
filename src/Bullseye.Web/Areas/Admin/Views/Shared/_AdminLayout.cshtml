@@ -7,7 +7,7 @@
 <div class="container-xl section">
     @if (isTour)
     {
-        <p class="tour"><i class="bi bi-eye" aria-hidden="true"></i> You are looking around as a demo visitor. The orders and customers are sample data and your own, and nothing can be changed.</p>
+        <p class="tour"><i class="bi bi-eye" aria-hidden="true"></i> You’re viewing the admin area as a demo visitor. You see sample orders and customers, plus your own, and you can’t change anything.</p>
     }
     <ul class="nav nav-underline mb-4">
         @foreach (var (controller, label) in new[] { ("Dashboard", "Overview"), ("Orders", "Orders"), ("Products", "Products"), ("Customers", "Customers"), ("Offers", "Offers"), ("Returns", "Returns"), ("Reports", "Reports"), ("Bookings", "Appointments"), ("Audit", "Activity") }.Where(p => !isTour || open.Contains(p.Item1)))

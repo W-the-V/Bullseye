@@ -18,7 +18,7 @@ public class BookingService(ApplicationDbContext db)
     public static readonly IReadOnlyDictionary<WorkshopService, ServiceInfo> Services = new Dictionary<WorkshopService, ServiceInfo>
     {
         [WorkshopService.Tuning] = new("Bow tuning", "We set brace height, nocking point and rest, then check the result on paper.", 35m, "bi-sliders"),
-        [WorkshopService.Restringing] = new("New string", "A string made to your bow's length and fitted, with a peep or kisser if you like.", 25m, "bi-bezier2"),
+        [WorkshopService.Restringing] = new("New string", "A string made to your bow’s length and fitted, with a peep or kisser if you like.", 25m, "bi-bezier2"),
         [WorkshopService.Fitting] = new("Bow fitting", "We measure your draw, watch you shoot, and suggest a bow and arrows that suit you.", 0m, "bi-rulers"),
         [WorkshopService.Lesson] = new("First lesson", "One hour on the range with a coach. We lend you everything you need.", 45m, "bi-bullseye"),
     };

@@ -9,7 +9,7 @@
     <h2>Two-step sign-in</h2>
     @if (Model.IsEnabled)
     {
-        <p><strong>It is on.</strong> You need a code from your app to sign in. You have @Model.RecoveryCodesLeft recovery @(Model.RecoveryCodesLeft == 1 ? "code" : "codes") left for when you do not have your phone.</p>
+        <p><strong>It’s on.</strong> You need a code from your app to sign in. You have @Model.RecoveryCodesLeft recovery @(Model.RecoveryCodesLeft == 1 ? "code" : "codes") left for when you don’t have your phone.</p>
         <form asp-action="RecoveryCodes" method="post" data-submit-once>
             <partial name="_PasswordField" model='("password", "Your password", "current-password", false)' />
             <button class="btn btn-dark" type="submit">Get new recovery codes</button>
@@ -18,7 +18,7 @@
     }
     else if (Model.Setup is { } setup)
     {
-        <p>After your password, you also enter a code from your phone. Someone who finds out your password then still cannot sign in.</p>
+        <p>After your password, you also enter a code from your phone. Then even someone who learns your password can’t sign in.</p>
         <ol class="steps">
             <li>Open an authenticator app on your phone. Any will do.</li>
             <li>
@@ -39,7 +39,7 @@
     }
     else
     {
-        <p>Demo accounts have no password, so there is nothing to protect here. Create your own account to try it.</p>
+        <p>Demo accounts have no password, so there’s nothing to protect here. Create your own account to try it.</p>
     }
     @if (Model.Setup is not null || Model.IsEnabled)
     {

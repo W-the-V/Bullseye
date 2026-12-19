@@ -32,7 +32,7 @@ public class PhotoService(ApplicationDbContext db)
     {
         if (files.Count > allowed)
         {
-            return (null, allowed <= 0 ? "There is no room for more photos." : $"Add at most {allowed} {(allowed == 1 ? "photo" : "photos")}.");
+            return (null, allowed <= 0 ? "There’s no room for more photos." : $"Add at most {allowed} {(allowed == 1 ? "photo" : "photos")}.");
         }
 
         var photos = new List<Photo>();

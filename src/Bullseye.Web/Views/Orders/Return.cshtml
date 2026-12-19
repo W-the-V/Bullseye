@@ -6,7 +6,7 @@
 }
 <div class="container-xl section narrow">
     <h1>Return items</h1>
-    <p>From order @Model.OrderNumber. You get back what you paid for the items, without shipping. A discount counts for all items of the order in equal measure.</p>
+    <p>From order @Model.OrderNumber. You get back what you paid for the items, without shipping. Any discount is shared evenly across the items in the order.</p>
     <form asp-action="Return" asp-route-orderNumber="@Model.OrderNumber" method="post" data-submit-once data-refund>
         <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
         <ul class="cart-lines mb-3">
@@ -30,7 +30,7 @@
         <label class="form-label" for="reason">Why are you returning them?</label>
         <textarea class="form-control mb-3" id="reason" name="reason" rows="3" minlength="3" maxlength="500" required>@ViewData["Reason"]</textarea>
         <p class="js-only" aria-live="polite">You get back about <strong data-refund-total>@StoreCurrency.Format(0)</strong>.</p>
-        <button class="btn btn-primary" type="submit">Ask to return</button>
+        <button class="btn btn-primary" type="submit">Request a return</button>
         <a class="btn btn-link" asp-action="Details" asp-route-orderNumber="@Model.OrderNumber">Cancel</a>
     </form>
 </div>

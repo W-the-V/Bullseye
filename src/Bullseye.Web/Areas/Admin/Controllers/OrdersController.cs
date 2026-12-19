@@ -64,7 +64,7 @@ public class OrdersController(ApplicationDbContext db, OrderService orders) : Ad
         }
         else
         {
-            TempData["Problem"] = "The order's status changed in the meantime. Check it and try again.";
+            TempData["Problem"] = "The order’s status changed in the meantime. Check it and try again.";
         }
 
         return RedirectToAction(nameof(Details), new { id });

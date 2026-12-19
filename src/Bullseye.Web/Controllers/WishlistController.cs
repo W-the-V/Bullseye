@@ -19,7 +19,7 @@ public class WishlistController(WishlistService wishlist) : StoreController
     [HttpPost("add"), EnableRateLimiting(RateLimitPolicies.Cart)]
     public async Task<IActionResult> Add(int productId, bool notify, string? returnUrl) =>
         await wishlist.AddAsync(UserId, productId, notify)
-            ? Changed(true, notify ? "We will email you when it is back." : "Added to your wish list.", returnUrl)
+            ? Changed(true, notify ? "We’ll email you when it’s back." : "Added to your wish list.", returnUrl)
             : NotFound();
 
     [HttpPost("remove"), EnableRateLimiting(RateLimitPolicies.Cart)]

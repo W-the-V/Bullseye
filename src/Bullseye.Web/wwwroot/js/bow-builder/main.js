@@ -121,7 +121,7 @@ function landed({ score, x, y, fellAt }) {
     showShots();
     const [down, aside] = [Math.round(Math.abs(y) * 100), Math.round(Math.abs(x) * 100)];
     const where = [down > 1 ? `${down} cm ${y < 0 ? 'low' : 'high'}` : '', aside > 1 ? `${aside} cm ${x < 0 ? 'left' : 'right'}` : ''].filter(Boolean).join(', ');
-    status.textContent = fellAt !== null ? `It fell to the ground after ${Math.round(fellAt)} meters. Pull further back.`
+    status.textContent = fellAt !== null ? `It fell to the ground after ${Math.round(fellAt)} meters. Draw further back.`
         : score === 'M' ? `Missed: ${where}.`
         : `${score === 'X' ? 'X, the very center' : `${score} ${score === '1' ? 'point' : 'points'}`}${where ? `, ${where}` : ''}.`;
 }
@@ -199,7 +199,7 @@ try {
         if (event.type === 'pointerdown') { drawButton.setPointerCapture(event.pointerId); }
         event.preventDefault();
         drawButton.focus();
-        if (range.startDraw()) { status.textContent = 'Watch the green ring, and let go when it is in the middle.'; }
+        if (range.startDraw()) { status.textContent = 'Watch the green ring, and let go when it’s in the middle.'; }
     };
     drawButton.addEventListener('pointerdown', start);
     drawButton.addEventListener('keydown', start);

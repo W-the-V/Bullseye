@@ -48,7 +48,7 @@ public class StoreTests(BullseyeApp app)
         var response = await app.OpenBrowser().GetAsync("/shop/no-such-bow");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Contains("We could not find that page", await response.Content.ReadAsStringAsync());
+        Assert.Contains("We couldn’t find that page", System.Net.WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
     }
 
     [Fact]
@@ -296,6 +296,6 @@ public class StoreTests(BullseyeApp app)
             new FormUrlEncodedContent(new Dictionary<string, string> { ["Email"] = "a\0b" }));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("did not go through", await response.Content.ReadAsStringAsync());
+        Assert.Contains("didn’t go through", System.Net.WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
     }
 }

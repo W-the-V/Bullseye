@@ -23,7 +23,7 @@ public class OffersController(ApplicationDbContext db) : AdminController
         var code = ModelState.IsValid ? form.ToCode() : null;
         if (code is not null && await db.DiscountCodes.AnyAsync(c => c.Code == code.Code, ct))
         {
-            ModelState.AddModelError("NewCode.Code", "This code exists already.");
+            ModelState.AddModelError("NewCode.Code", "A code with this name already exists.");
         }
 
         if (code is null || !ModelState.IsValid)

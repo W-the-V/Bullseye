@@ -5,7 +5,7 @@
     <div><dt>Open orders</dt><dd>@Model.OpenOrders</dd></div>
     <div><dt>Orders, last 30 days</dt><dd>@Model.OrdersLast30Days</dd></div>
     <div><dt>Sales, last 30 days</dt><dd>@Model.RevenueLast30Days.ToString("C")</dd></div>
-    <div><dt>Returns to decide</dt><dd>@if (tour) {@Model.OpenReturns} else {<a asp-controller="Returns" asp-action="Index">@Model.OpenReturns</a>}</dd></div>
+    <div><dt>Returns to review</dt><dd>@if (tour) {@Model.OpenReturns} else {<a asp-controller="Returns" asp-action="Index">@Model.OpenReturns</a>}</dd></div>
     <div><dt>Reported reviews</dt><dd>@if (tour) {@Model.Reports} else {<a asp-controller="Reports" asp-action="Index">@Model.Reports</a>}</dd></div>
 </dl>
 <section class="mb-5">

@@ -2,7 +2,9 @@
 
 Every pull request gets built and tested. Every merge to `main` produces one tested image that goes to staging by itself, and to production after a person approves it.
 
-Phase 1 is in the repository as `.github/workflows/ci.yml`, and the first step of phase 2 as `.github/dependabot.yml`. Neither has run on GitHub yet. The other phases are a plan.
+Phase 1 is in the repository as `.github/workflows/ci.yml`, and the first step of phase 2 as `.github/dependabot.yml`. Neither has run on GitHub yet.
+
+For the Azure demo, a simpler version of phases 3 and 4 is built: `.github/workflows/deploy-azure.yml` tests, publishes one image and deploys it to Azure Container Apps on every push to `main`, without a staging copy. Setting it up is in [deploy/azure](../deploy/azure/README.md). The rest of this document is the plan for a server of your own with staging and production.
 
 ```
 pull request ──> build, unit, integration and browser tests, image scan ──> merge allowed

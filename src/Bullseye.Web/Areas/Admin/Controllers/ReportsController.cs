@@ -33,7 +33,7 @@ public class ReportsController(ApplicationDbContext db, ReviewService reviews) :
             await AuditAsync($"{(delete == true ? "Deleted" : "Kept")} reported review {id}");
         }
 
-        Notify(done, !done ? "This report has been dealt with already."
+        Notify(done, !done ? "This report has already been handled."
             : delete == true ? "Review deleted." : "Review kept, and its reports cleared.");
         return RedirectToAction(nameof(Index));
     }

@@ -83,7 +83,7 @@ public class OrderService(
         if (!await wallets.PayAsync(userId, totals.Total, orderNumber, ct))
         {
             return new CheckoutResult(null, CheckoutError.InsufficientFunds,
-                $"You do not have enough {StoreCurrency.Name} for this order. Add funds, then place it again.");
+                $"You don’t have enough {StoreCurrency.Name} for this order. Add funds, then place it again.");
         }
 
         var order = new Order

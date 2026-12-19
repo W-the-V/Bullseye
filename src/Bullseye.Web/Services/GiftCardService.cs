@@ -47,7 +47,7 @@ public class GiftCardService(ApplicationDbContext db, WalletService wallets)
         if (await db.GiftCards.Where(c => c.Code == code && c.RedeemedAt == null)
                 .ExecuteUpdateAsync(set => set.SetProperty(c => c.RedeemedAt, DateTime.UtcNow)) == 0)
         {
-            return new WalletChange(false, "This code is not valid, or has been used.");
+            return new WalletChange(false, "This code isn’t valid, or has been used.");
         }
 
         var amount = await db.GiftCards.Where(c => c.Code == code).Select(c => c.Amount).SingleAsync();

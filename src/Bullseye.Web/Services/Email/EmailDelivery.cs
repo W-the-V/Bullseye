@@ -53,7 +53,11 @@ public class EmailDelivery(ApplicationDbContext db, IMailTransport transport, IL
 
 public class EmailWorker(IServiceScopeFactory scopes, ILogger<EmailWorker> logger) : BackgroundService
 {
-    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
+    /// <summary>
+    /// Once a minute, so a database that pauses when idle (such as a serverless one) can pause.
+    /// An email waits at most this long before it is sent.
+    /// </summary>
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

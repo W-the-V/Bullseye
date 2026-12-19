@@ -51,7 +51,7 @@ public class ReturnService(
         {
             if (order.Items.FirstOrDefault(i => i.Id == itemId) is not { } item || quantity > Returnable(order, item))
             {
-                return "You cannot return more than you received.";
+                return "You can’t return more than you received.";
             }
 
             request.Items.Add(new ReturnItem { OrderItemId = itemId, Quantity = quantity });

@@ -51,7 +51,7 @@ public class WorkshopController(
     public async Task<IActionResult> Cancel(int id)
     {
         var cancelled = await bookings.CancelAsync(id, UserId);
-        Notify(cancelled, cancelled ? "Appointment cancelled." : "This appointment had been cancelled already.");
+        Notify(cancelled, cancelled ? "Appointment cancelled." : "This appointment was already cancelled.");
         return RedirectToAction(nameof(Index));
     }
 }

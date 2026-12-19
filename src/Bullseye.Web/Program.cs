@@ -147,6 +147,7 @@ if (site.TrustedProxyNetworks.Length > 0)
     var forwarded = new ForwardedHeadersOptions
     {
         ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+        ForwardLimit = site.ForwardLimit,
     };
     foreach (var network in site.TrustedProxyNetworks)
     {

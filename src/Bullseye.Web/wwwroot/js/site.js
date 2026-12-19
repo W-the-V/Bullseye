@@ -17,7 +17,7 @@ $(function () {
     function failureMessage(xhr) {
         return xhr.status === 429 ? 'That was a lot of changes at once. Wait a minute, then try again.'
             : xhr.status === 401 ? 'You have been signed out. Sign in and try again.'
-            : 'That did not work. Reload the page and try again.';
+            : 'That didn’t work. Reload the page and try again.';
     }
 
     // ---- Cart ----
@@ -357,8 +357,8 @@ $(function () {
     }).trigger('change');
 
     $(document).on('click', '[data-copy]', function () {
-        if (!navigator.clipboard) { toast('This browser cannot copy here. Select the code instead.', true); return; }
-        navigator.clipboard.writeText($(this).data('copy')).then(() => toast('Copied.'), () => toast('Could not copy. Select the code instead.', true));
+        if (!navigator.clipboard) { toast('This browser can’t copy here. Select the code instead.', true); return; }
+        navigator.clipboard.writeText($(this).data('copy')).then(() => toast('Copied.'), () => toast('Couldn’t copy. Select the code instead.', true));
     });
 
     // On a phone the account menu is a strip that scrolls sideways.

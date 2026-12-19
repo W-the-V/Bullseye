@@ -67,3 +67,12 @@ The important ones. Most have a test in `RegressionTests`.
 ## Not covered
 
 No load test, no outside penetration test, no scan of the container's operating system packages, and no full accessibility audit. The browser tests use Chrome only. The GitHub workflow has not run yet. The bow builder was tried in Chrome with software graphics only, not on a real phone.
+
+## Fixed on 18 December 2026
+
+| Severity | Bug | Fix |
+| --- | --- | --- |
+| Medium | Dependabot proposed the .NET 11 runtime image for an app built for .NET 10, which would not start, and PostgreSQL 19 for a data volume of version 17, which would not open | Major updates of .NET, its packages and PostgreSQL are left to a person, who moves them together |
+| Low | Two copies of the app starting together on a new database could both load the sample data | They take turns with a PostgreSQL advisory lock |
+| Low | With a CDN in front of the host's proxy, every visitor shared one rate limit | `Site:ForwardLimit` |
+| Low | The email worker read the database every 2 seconds, which kept a database that pauses when idle awake | Once a minute |

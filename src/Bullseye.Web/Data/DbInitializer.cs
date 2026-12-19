@@ -17,7 +17,41 @@ public class DbInitializer(
     PricingCalculator pricing,
     ILogger<DbInitializer> logger)
 {
+    /// <summary>Any fixed number; PostgreSQL only needs every copy of the app to use the same one.</summary>
+    private const long StartupLockKey = 0x42756C6C73;
+
     public async Task InitializeAsync()
+    {
+        // A database that does not exist yet has nothing to lock; migrating creates it.
+        if (!db.Database.IsNpgsql() || !await db.Database.CanConnectAsync())
+        {
+            await InitializeUnlockedAsync();
+            return;
+        }
+
+        // Each step checks whether its data exists and then adds it. Copies of the app starting together
+        // on a new database would both find it empty, so they take turns here. The lock belongs to the
+        // connection, which therefore stays open until the end.
+        await db.Database.OpenConnectionAsync();
+        try
+        {
+            await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_lock({StartupLockKey})");
+            try
+            {
+                await InitializeUnlockedAsync();
+            }
+            finally
+            {
+                await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_unlock({StartupLockKey})");
+            }
+        }
+        finally
+        {
+            await db.Database.CloseConnectionAsync();
+        }
+    }
+
+    private async Task InitializeUnlockedAsync()
     {
         if (configuration.GetValue<bool>("Database:MigrateOnStartup"))
         {

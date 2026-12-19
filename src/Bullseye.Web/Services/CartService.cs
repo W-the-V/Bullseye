@@ -139,7 +139,7 @@ public class CartService(ApplicationDbContext db, CartPricing pricing)
         var code = await db.DiscountCodes.AsNoTracking().FirstOrDefaultAsync(c => c.Code == normalized && c.IsActive, ct);
         if (code is null)
         {
-            return new CartChange(false, "We do not know that code. Check the spelling.");
+            return new CartChange(false, "That code doesn’t exist. Check the spelling.");
         }
 
         var updated = await FindCart(owner).ExecuteUpdateAsync(set => set

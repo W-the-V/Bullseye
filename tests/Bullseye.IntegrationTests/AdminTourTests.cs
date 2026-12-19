@@ -39,7 +39,7 @@ public class AdminTourTests(BullseyeApp app)
         })
         {
             var html = await demo.ReadAsync(url);
-            Assert.Contains("nothing can be changed", html);
+            Assert.Contains("you can’t change anything", html);
             Assert.DoesNotContain($"/admin/orders/details/{order}", html, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain($"/admin/customers/details/{id}", html, StringComparison.OrdinalIgnoreCase);
         }

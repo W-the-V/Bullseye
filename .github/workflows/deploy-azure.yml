@@ -1,0 +1,104 @@
+name: Deploy to Azure
+
+# Every push to main: run all tests, publish one image to GitHub Container Registry, and put exactly that
+# image on the Azure container app. Settings live in Azure (deploy/azure/setup.ps1), not here.
+# Run by hand with an older image digest to roll back.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Image to deploy instead of building one, e.g. ghcr.io/owner/bullseye@sha256:... (for a rollback)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: inputs.image == ''
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: ci
+    if: inputs.image == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.name.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha
+            type=raw,value=main
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha
+      - id: name
+        # By digest, so the deploy gets exactly what was tested, even if "main" moves meanwhile.
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}@${DIGEST}" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: publish
+    # Skipped until deploy/azure/connect-github.ps1 has run and its variables are set.
+    if: always() && vars.AZURE_CLIENT_ID != '' && (needs.publish.result == 'success' || inputs.image != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    permissions:
+      contents: read
+      id-token: write # Signs in to Azure with a short-lived GitHub token instead of a stored password.
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy the image
+        env:
+          IMAGE: ${{ inputs.image || needs.publish.outputs.image }}
+          GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          APP: ${{ vars.AZURE_CONTAINER_APP }}
+        run: |
+          [[ "$IMAGE" =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$ ]] || { echo "Not an image digest: $IMAGE"; exit 1; }
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update --resource-group "$GROUP" --name "$APP" --image "$IMAGE" --only-show-errors --output none
+      - name: Smoke test
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          # A new database takes a while to migrate and load the sample data.
+          curl --fail --silent --show-error --retry 20 --retry-delay 10 --retry-all-errors --max-time 30 "$APP_URL/health/ready"
+          curl --fail --silent --show-error --max-time 30 --output /dev/null "$APP_URL/"

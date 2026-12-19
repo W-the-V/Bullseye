@@ -210,6 +210,7 @@ Set these as environment variables. `Section:Key` becomes `Section__Key`.
 | `Site:PublicBaseUrl` | | Address used in email links, such as `https://shop.example.com`. Required |
 | `Site:RequireHttps` | `true` | Redirect to HTTPS, send HSTS, and mark cookies secure |
 | `Site:TrustedProxyNetworks:0` | | Address range of your reverse proxy, such as `10.0.0.0/8` |
+| `Site:ForwardLimit` | `1` | Proxies in a row in front of the app. `2` with a CDN such as Cloudflare in front of the host's own proxy |
 | `AllowedHosts` | `localhost` | Host names the app answers to, separated by `;` |
 | `Database:MigrateOnStartup` | `false` | Apply migrations when the app starts |
 | `Database:SeedCatalog` | `false` | Load the sample catalog into an empty database, and sample reviews if there are none |
@@ -228,7 +229,9 @@ Set these as environment variables. `Section:Key` becomes `Section__Key`.
 
 ### Deploying
 
-The Compose file is for local use. Read the open items in the [audit](docs/AUDIT.md) first. For a public site:
+To put the demo on Azure Container Apps, with deploys from GitHub Actions, follow [deploy/azure](deploy/azure/README.md).
+
+The Compose file is for local use. Read the open items in the [audit](docs/AUDIT.md) first. For a public site anywhere else:
 
 - Put a reverse proxy with a TLS certificate in front, and leave `Site:RequireHttps` on.
 - Set `Site:TrustedProxyNetworks`. Without it, every visitor shares one rate limit and HTTPS redirects loop.

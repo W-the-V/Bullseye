@@ -28,7 +28,7 @@ public abstract class AdminController : Controller
         {
             if (!HttpMethods.IsGet(Request.Method) || !context.ActionDescriptor.EndpointMetadata.OfType<AdminTourAttribute>().Any())
             {
-                Notify(false, "You are looking around as a demo visitor. This page is closed, and nothing can be changed.");
+                Notify(false, "Demo visitors can’t open this page.");
                 context.Result = RedirectToAction("Index", "Dashboard", new { area = "Admin" });
                 return;
             }

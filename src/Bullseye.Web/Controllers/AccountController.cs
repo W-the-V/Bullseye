@@ -124,7 +124,7 @@ public class AccountController(
 
         if (!await guard.CheckPasswordAsync(users, user, password))
         {
-            ModelState.AddModelError("password", "This is not the password you signed up with.");
+            ModelState.AddModelError("password", "This isn’t the password you signed up with.");
             return View(new ConfirmEmailModel(userId!, code!));
         }
 
@@ -133,7 +133,7 @@ public class AccountController(
             return View("LinkExpired");
         }
 
-        TempData["Notice"] = "Your email is confirmed, and you are signed in. Welcome to Bullseye.";
+        TempData["Notice"] = "Your email is confirmed, and you’re signed in. Welcome to Bullseye.";
         return await CompleteSignInAsync(user, false, null);
     }
 
@@ -155,7 +155,7 @@ public class AccountController(
             return RedirectToLocal(returnUrl);
         }
 
-        TempData["Notice"] = "You are signed in to your own demo account. It is deleted after 24 hours.";
+        TempData["Notice"] = "You’re signed in to your own demo account. It’s deleted after 24 hours.";
         return await CompleteSignInAsync(await demos.CreateAsync(), false, returnUrl);
     }
 
@@ -246,7 +246,7 @@ public class AccountController(
     {
         if (await signIn.GetTwoFactorAuthenticationUserAsync() is not { } user)
         {
-            Notify(false, "That took a while, so please start again.");
+            Notify(false, "Signing in took too long. Please start again.");
             return RedirectToAction(nameof(Login), new { model.ReturnUrl });
         }
 
@@ -261,7 +261,7 @@ public class AccountController(
                  || (await users.RedeemTwoFactorRecoveryCodeAsync(user, code)).Succeeded))
         {
             logger.LogInformation("Wrong sign-in code for user {UserId}", user.Id);
-            ModelState.AddModelError(nameof(model.Code), "That code is not right. After 5 failed tries an account is locked for 15 minutes.");
+            ModelState.AddModelError(nameof(model.Code), "That code is incorrect. After 5 failed tries an account is locked for 15 minutes.");
             return View(model);
         }
 
@@ -404,7 +404,7 @@ public class AccountController(
 
         if (!await guard.CheckPasswordAsync(users, user, model.CurrentPassword))
         {
-            ModelState.AddModelError(nameof(model.CurrentPassword), "Your current password is not right.");
+            ModelState.AddModelError(nameof(model.CurrentPassword), "Your current password is incorrect.");
             return View(model);
         }
 

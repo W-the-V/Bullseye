@@ -1,10 +1,10 @@
 name: CI
 
+# Pushes to main run these checks through deploy-azure.yml, so they are not repeated here.
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read

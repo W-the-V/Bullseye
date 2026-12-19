@@ -13,7 +13,7 @@
     </div>
 }
 <h2>Options</h2>
-<p>Options such as draw weight or size each have their own stock. The price difference is added to the product's price.</p>
+<p>Options such as draw weight or size each have their own stock. The price difference is added to the product’s price.</p>
 @foreach (var option in Model.Options)
 {
     <partial name="_OptionRow" model="(Model.Product.Id, option, Model.DraftFor == option.Id ? Model.Draft : null)" />

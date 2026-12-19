@@ -21,7 +21,7 @@
 </dl>
 @if (customer.HasTwoFactor && customer.Id != User.FindUserId())
 {
-    <form asp-action="TurnOffTwoFactor" asp-route-id="@customer.Id" method="post" data-confirm="Turn off two-step sign-in for this customer? Do this only when you are sure who is asking.">
+    <form asp-action="TurnOffTwoFactor" asp-route-id="@customer.Id" method="post" data-confirm="Turn off two-step sign-in for this customer? Do this only when you’re sure who is asking.">
         <button class="btn btn-outline-danger mb-4" type="submit">Turn off two-step sign-in</button>
     </form>
 }

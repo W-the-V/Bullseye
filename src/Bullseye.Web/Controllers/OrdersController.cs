@@ -63,7 +63,7 @@ public class OrdersController(
             return View(order);
         }
 
-        Notify(problem is null, problem ?? "We have your request. You will see our decision on this page.");
+        Notify(problem is null, problem ?? "We have your request. You’ll see our decision on this page.");
         return RedirectToAction(nameof(Details), new { orderNumber });
     }
 

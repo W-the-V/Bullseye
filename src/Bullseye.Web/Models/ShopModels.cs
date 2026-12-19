@@ -67,7 +67,7 @@ public record CartPage(CartSummary Cart, decimal FreeShippingThreshold);
 
 public abstract class AddressFields
 {
-    [Required(ErrorMessage = "Enter the recipient's name."), StringLength(120), Display(Name = "Full name")]
+    [Required(ErrorMessage = "Enter the recipient’s name."), StringLength(120), Display(Name = "Full name")]
     public string FullName { get; set; } = "";
 
     [Required(ErrorMessage = "Enter a street address."), StringLength(120), Display(Name = "Street address")]

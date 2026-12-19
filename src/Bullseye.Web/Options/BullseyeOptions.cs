@@ -19,6 +19,13 @@ public class SiteOptions
     /// <summary>CIDR ranges of reverse proxies whose X-Forwarded-* headers are trusted.</summary>
     public string[] TrustedProxyNetworks { get; set; } = [];
 
+    /// <summary>
+    /// How many proxies in a row add to X-Forwarded-For. 1 for a host's own proxy; 2 with a CDN such as
+    /// Cloudflare or Azure Front Door in front of it. Too low, and every visitor shares one rate limit.
+    /// </summary>
+    [Range(1, 10)]
+    public int ForwardLimit { get; set; } = 1;
+
     /// <summary>Address of a local mail catcher, linked from the "check your email" pages when set.</summary>
     public string? DevInboxUrl { get; set; }
 }

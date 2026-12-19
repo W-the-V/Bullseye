@@ -121,7 +121,7 @@ public class CommunityTests(BullseyeApp app)
 
         var response = await browser.CheckOutAsync();
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("You do not have enough Bullseye Bucks", await response.Content.ReadAsStringAsync());
+        Assert.Contains("You don’t have enough Bullseye Bucks", System.Net.WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
         Assert.Equal(3, app.Query(db => db.Products.Single(p => p.Id == product.Id).StockQuantity));
         Assert.Equal(1000m, BalanceOf(userId));
     }

@@ -35,7 +35,7 @@ public class BookingsController(ApplicationDbContext db, BookingService bookings
             await AuditAsync($"Cancelled appointment {id}");
         }
 
-        Notify(cancelled, cancelled ? "Appointment cancelled." : "This appointment is gone already.");
+        Notify(cancelled, cancelled ? "Appointment cancelled." : "This appointment was already cancelled.");
         return RedirectToAction(nameof(Index));
     }
 }

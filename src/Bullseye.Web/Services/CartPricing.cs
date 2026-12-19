@@ -29,7 +29,7 @@ public class CartPricing(ApplicationDbContext db, PricingCalculator calculator)
         var now = DateTime.UtcNow;
         if (!code.IsActive || code.StartsAt > now || code.EndsAt <= now)
         {
-            return $"The code {code.Code} is not valid at the moment.";
+            return $"The code {code.Code} isn’t valid at the moment.";
         }
 
         if (goods < code.MinimumSubtotal)

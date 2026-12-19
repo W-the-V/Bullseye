@@ -62,7 +62,7 @@ public sealed class SiteScriptTests(BullseyeApp app) : IAsyncLifetime
     {
         await _page.GotoAsync("/account/login");
         await _page.GetByRole(AriaRole.Button, new() { Name = "Try the demo" }).ClickAsync();
-        await Expect(_page.GetByText("You are signed in to your own demo account")).ToBeVisibleAsync();
+        await Expect(_page.GetByText("You’re signed in to your own demo account")).ToBeVisibleAsync();
     }
 
     [Fact]
@@ -325,7 +325,7 @@ public sealed class SiteScriptTests(BullseyeApp app) : IAsyncLifetime
         await _page.AddInitScriptAsync("HTMLCanvasElement.prototype.getContext = () => null;");
         await _page.GotoAsync("/bow-builder");
 
-        await Expect(_page.GetByText("Your browser cannot show 3D pictures")).ToBeVisibleAsync();
+        await Expect(_page.GetByText("Your browser can’t show 3D pictures")).ToBeVisibleAsync();
         await Expect(_page.Locator("#numbers")).ToContainTextAsync("fps");
         await Expect(_page.GetByRole(AriaRole.Button, new() { Name = "Add it all to cart" })).ToBeEnabledAsync();
         _errors.RemoveAll(e => e.Contains("WebGL")); // Three.js reports what the test did.

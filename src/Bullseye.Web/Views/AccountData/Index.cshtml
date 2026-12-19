@@ -8,15 +8,15 @@
     <h2 class="mt-5">Delete your account</h2>
     @if (User.IsDemo())
     {
-        <p>Demo accounts are deleted by themselves after 24 hours.</p>
+        <p>Demo accounts are deleted automatically after 24 hours.</p>
     }
     else if (User.IsInRole(Roles.Admin))
     {
-        <p>An admin account cannot be deleted here.</p>
+        <p>An admin account can’t be deleted here.</p>
     }
     else
     {
-        <p>This removes your profile, reviews, balance and everything else on your account. Orders are kept for the shop's books, without your name and address. It cannot be undone.</p>
+        <p>This removes your profile, reviews, balance and everything else on your account. Orders are kept for the shop’s books, without your name and address. It can’t be undone.</p>
         <form asp-action="Delete" method="post" data-submit-once data-confirm="Delete your account for good?">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
             <partial name="_PasswordField" model='("Password", "Your password", "current-password", false)' />

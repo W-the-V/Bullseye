@@ -76,7 +76,7 @@
         }
         @if (Model.IsOwn || Model.IsAdmin)
         {
-            <form asp-area="" asp-controller="Reviews" asp-action="Delete" asp-route-id="@review.Id" method="post" data-confirm="Delete this review? This cannot be undone.">
+            <form asp-area="" asp-controller="Reviews" asp-action="Delete" asp-route-id="@review.Id" method="post" data-confirm="Delete this review? This can’t be undone.">
                 <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
                 <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
             </form>
@@ -87,7 +87,7 @@
                 <summary>Report</summary>
                 <form asp-area="" asp-controller="Reviews" asp-action="Report" asp-route-id="@review.Id" method="post" data-submit-once>
                     <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
-                    <label class="form-label" for="reason-@review.Id">What is wrong with this review?</label>
+                    <label class="form-label" for="reason-@review.Id">What’s wrong with this review?</label>
                     <input class="form-control" id="reason-@review.Id" name="reason" minlength="3" maxlength="300" required>
                     <button class="btn btn-dark btn-sm" type="submit">Send</button>
                 </form>

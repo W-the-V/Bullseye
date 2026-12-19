@@ -1,7 +1,7 @@
 @model PagedResult<AuditEntry>
 @{ ViewData["Title"] = "Activity log, admin"; }
 <h1>Activity log</h1>
-<p>Every change made in the admin area. Entries cannot be edited or deleted here.</p>
+<p>Every change made in the admin area. Entries can’t be edited or deleted here.</p>
 @if (Model.TotalCount == 0)
 {
     <p>Nothing has been changed yet.</p>

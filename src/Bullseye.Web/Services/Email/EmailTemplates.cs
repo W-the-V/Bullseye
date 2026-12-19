@@ -14,19 +14,19 @@ public static class EmailTemplates
     public static EmailMessage ConfirmEmail(string to, string link) => Build(
         to, "Confirm your Bullseye account", Greeting,
         ["Confirm your email address to finish creating your account. The link works for 2 hours.",
-         "If you did not sign up for Bullseye, do not use the link, and no account will be activated."],
+         "If you didn’t sign up for Bullseye, don’t use the link, and no account will be activated."],
         "Confirm email", link);
 
     public static EmailMessage ResetPassword(string to, string link) => Build(
         to, "Reset your Bullseye password", Greeting,
         ["Use this link to choose a new password. It works once, within 2 hours.",
-         "If you did not ask for this, ignore this email. Your password stays the same."],
+         "If you didn’t ask for this, ignore this email. Your password stays the same."],
         "Choose a new password", link);
 
     public static EmailMessage FinishSignUp(string to, string link) => Build(
         to, "Finish setting up your Bullseye account", Greeting,
         ["This address was signed up before but never confirmed. Choose a password to activate the account. The link works for 2 hours.",
-         "If you did not sign up for Bullseye, ignore this email."],
+         "If you didn’t sign up for Bullseye, ignore this email."],
         "Choose a password", link);
 
     public static EmailMessage AccountExists(string to, string link) => Build(
@@ -38,7 +38,7 @@ public static class EmailTemplates
     public static EmailMessage PasswordChanged(string to, string link) => Build(
         to, "Your Bullseye password was changed", Greeting,
         ["The password for your account was just changed.",
-         "If you did not do this, reset your password now."],
+         "If you didn’t do this, reset your password now."],
         "Reset password", link);
 
     public static EmailMessage TwoFactorChanged(string to, bool enabled, string link) => Build(
@@ -46,7 +46,7 @@ public static class EmailTemplates
         [enabled
             ? "Signing in to your Bullseye account now also asks for a code from your authenticator app."
             : "Signing in to your Bullseye account no longer asks for a code from your authenticator app.",
-         "If this was not you, reset your password now."],
+         "If this wasn’t you, reset your password now."],
         "Reset password", link);
 
     public static EmailMessage AccountDeleted(string to, string link) => Build(
@@ -57,17 +57,17 @@ public static class EmailTemplates
     public static EmailMessage BookingMade(string to, Booking booking, string link) => Build(
         to, $"Workshop appointment on {booking.Day:MMMM d}", Greeting,
         [$"{BookingService.Services[booking.Service].Name}, {booking.Day:dddd, MMMM d} at {BookingService.FormatHour(booking.Hour)}.",
-         "This is a demo store, so there is no workshop to visit. You can cancel on the page below."],
+         "This is a demo store, so there’s no workshop to visit. You can cancel on the page below."],
         "View your appointments", link);
 
     public static EmailMessage BookingCancelled(string to, Booking booking, string link) => Build(
         to, "Your workshop appointment was cancelled", Greeting,
-        [$"We had to cancel {BookingService.Services[booking.Service].Name} on {booking.Day:dddd, MMMM d} at {BookingService.FormatHour(booking.Hour)}. We are sorry. Choose another time if you like."],
+        [$"We had to cancel {BookingService.Services[booking.Service].Name} on {booking.Day:dddd, MMMM d} at {BookingService.FormatHour(booking.Hour)}. We’re sorry. Choose another time if you like."],
         "Choose another time", link);
 
     public static EmailMessage BackInStock(string to, string product, string link) => Build(
         to, $"{product} is back in stock", "Good news.",
-        [$"{product} from your wish list is available again. We send this once, and do not hold one for you."],
+        [$"{product} from your wish list is available again. This is the only reminder we send, and we can’t hold one for you."],
         "View product", link);
 
     public static EmailMessage ReturnDecided(ReturnRequest request, string link) => Build(
@@ -76,7 +76,7 @@ public static class EmailTemplates
         "Hello,",
         [request.Status == ReturnStatus.Approved
             ? $"{StoreCurrency.Format(request.RefundAmount)} is back in your balance."
-            : "We could not accept this return. Nothing was refunded.",
+            : "We couldn’t accept this return. Nothing was refunded.",
          .. string.IsNullOrEmpty(request.Answer) ? [] : new[] { $"From the shop: {request.Answer}" }],
         "View your order", link);
 

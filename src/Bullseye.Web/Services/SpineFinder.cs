@@ -68,7 +68,7 @@ public static class SpineFinder
                 warnings.Add($"These arrows bend too much for this bow. Look for a spine around {recommended}.");
                 break;
             case SpineMatch.TooStiff:
-                warnings.Add($"These arrows are stiff for this bow. Look for a spine around {recommended}.");
+                warnings.Add($"These arrows are too stiff for this bow. Look for a spine around {recommended}.");
                 break;
         }
 

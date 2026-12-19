@@ -21,7 +21,7 @@ public class RegisterModel
     public string Password { get; set; } = "";
 
     [Required(ErrorMessage = "Enter your password again."), DataType(DataType.Password), Display(Name = "Confirm password")]
-    [Compare(nameof(Password), ErrorMessage = "The passwords do not match.")]
+    [Compare(nameof(Password), ErrorMessage = "The passwords don’t match.")]
     public string ConfirmPassword { get; set; } = "";
 }
 
@@ -95,7 +95,7 @@ public class ResetPasswordModel
     public string Password { get; set; } = "";
 
     [Required(ErrorMessage = "Enter your password again."), DataType(DataType.Password), Display(Name = "Confirm new password")]
-    [Compare(nameof(Password), ErrorMessage = "The passwords do not match.")]
+    [Compare(nameof(Password), ErrorMessage = "The passwords don’t match.")]
     public string ConfirmPassword { get; set; } = "";
 }
 
@@ -135,6 +135,6 @@ public class ChangePasswordModel
     public string NewPassword { get; set; } = "";
 
     [Required(ErrorMessage = "Enter your password again."), DataType(DataType.Password), Display(Name = "Confirm new password")]
-    [Compare(nameof(NewPassword), ErrorMessage = "The passwords do not match.")]
+    [Compare(nameof(NewPassword), ErrorMessage = "The passwords don’t match.")]
     public string ConfirmPassword { get; set; } = "";
 }

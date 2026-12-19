@@ -51,7 +51,7 @@ public class ReviewsController(ReviewService reviews, ApplicationDbContext db, A
             return AlreadyReviewed(product);
         }
 
-        TempData["Notice"] = "Thanks, your review is on the page.";
+        TempData["Notice"] = "Thanks, your review has been posted.";
         return Redirect(ProductUrl(product));
     }
 
@@ -144,7 +144,7 @@ public class ReviewsController(ReviewService reviews, ApplicationDbContext db, A
         reason = reason?.Trim() ?? "";
         if (reason.Length is < 3 or > 300)
         {
-            Notify(false, "Tell us what is wrong with the review, in 3 to 300 characters.");
+            Notify(false, "Tell us what’s wrong with the review, in 3 to 300 characters.");
             return Back(returnUrl, null);
         }
 
@@ -153,7 +153,7 @@ public class ReviewsController(ReviewService reviews, ApplicationDbContext db, A
             return NotFound();
         }
 
-        Notify(true, "Thanks for telling us. We will look at this review.");
+        Notify(true, "Thanks for telling us. We’ll look at this review.");
         return Back(returnUrl, null);
     }
 

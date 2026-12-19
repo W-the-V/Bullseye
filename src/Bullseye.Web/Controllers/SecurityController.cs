@@ -49,14 +49,14 @@ public class SecurityController(
 
         if (!await users.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultAuthenticatorProvider, (code ?? "").Replace(" ", "")))
         {
-            Notify(false, "That code is not right. Check that your phone's clock is set automatically, then try the next code.");
+            Notify(false, "That code is incorrect. Check that your phone’s clock is set automatically, then try the next code.");
             return RedirectToAction(nameof(Index));
         }
 
         // Someone at a computer left signed in must not be able to lock the owner out.
         if (!await guard.CheckPasswordAsync(users, user, password))
         {
-            Notify(false, "Your password is not right.");
+            Notify(false, "That password is incorrect.");
             return RedirectToAction(nameof(Index));
         }
 
@@ -100,7 +100,7 @@ public class SecurityController(
 
         if (!await guard.CheckPasswordAsync(users, user, password))
         {
-            Notify(false, "Your password is not right.");
+            Notify(false, "That password is incorrect.");
             return null;
         }
 
@@ -161,19 +161,19 @@ public class AccountDataController(
         if (user.IsDemo || User.IsInRole(Roles.Admin))
         {
             Notify(false, user.IsDemo
-                ? "Demo accounts are deleted by themselves after 24 hours."
-                : "An admin account cannot be deleted here.");
+                ? "Demo accounts are deleted automatically after 24 hours."
+                : "An admin account can’t be deleted here.");
             return RedirectToAction(nameof(Index));
         }
 
         if (ModelState.IsValid && !await guard.CheckPasswordAsync(users, user, model.Password))
         {
-            ModelState.AddModelError(nameof(model.Password), "Your password is not right.");
+            ModelState.AddModelError(nameof(model.Password), "That password is incorrect.");
         }
 
         if (ModelState.IsValid && !await data.DeleteAsync(user))
         {
-            ModelState.AddModelError("", "You still have an order on its way, or an open return. Cancel it or wait until it is done.");
+            ModelState.AddModelError("", "You still have an order on its way, or an open return. Cancel it or wait until it’s done.");
         }
 
         if (!ModelState.IsValid)
