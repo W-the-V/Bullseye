@@ -78,6 +78,15 @@ else {
         --admin-user $s.PostgresAdminUser --admin-password $s.PostgresPassword `
         --public-access 0.0.0.0 --yes --only-show-errors | Out-Null
 }
+# Azure allows only listed extensions. Product search uses pg_trgm, which the first migration creates.
+$extensions = Invoke-Az postgres flexible-server parameter show --resource-group $rg --server-name $s.PostgresServerName `
+    --name azure.extensions --query value -o tsv
+if (($extensions -split ',') -notcontains 'PG_TRGM') {
+    Write-Host "Allowing the pg_trgm extension..."
+    $value = (@(($extensions -split ',') | Where-Object { $_ }) + 'PG_TRGM') -join ','
+    Invoke-Az postgres flexible-server parameter set --resource-group $rg --server-name $s.PostgresServerName `
+        --name azure.extensions --value $value --only-show-errors | Out-Null
+}
 # Newer Azure CLI versions take --database-name on "create" only for elastic clusters, so the database
 # is made on its own.
 if (-not (Test-AzResource postgres flexible-server db show --resource-group $rg --server-name $s.PostgresServerName --name bullseye)) {
