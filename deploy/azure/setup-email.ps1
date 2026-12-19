@@ -149,14 +149,16 @@ if (-not $assigned) {
     }
 }
 
-# SMTP username. The Communication Service name is unique, so it makes a unique username too.
-$smtpUser = $commServiceName
-if (Test-AzResource communication smtp-username show -g $rg --comm-service-name $commServiceName -n $smtpUser) {
+# SMTP username. Azure refuses one equal to the Communication Service's name, but building it from that
+# unique name keeps it unique.
+$smtpUser = "$commServiceName-smtp"
+$smtpResource = 'smtp'
+if (Test-AzResource communication smtp-username show -g $rg --comm-service-name $commServiceName -n $smtpResource) {
     Write-Host "SMTP username $smtpUser exists."
 }
 else {
     Write-Host "Creating SMTP username $smtpUser..."
-    Invoke-Az communication smtp-username create -g $rg --comm-service-name $commServiceName -n $smtpUser `
+    Invoke-Az communication smtp-username create -g $rg --comm-service-name $commServiceName -n $smtpResource `
         --username $smtpUser --entra-application-id $appId --tenant-id $tenantId --only-show-errors | Out-Null
 }
 
