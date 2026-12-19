@@ -27,7 +27,7 @@
     MinReplicas         = 0
     MaxReplicas         = 1
 
-    # Optional. Add the domain in the portal first (Container App > Custom domains), then set it here.
+    # Optional. Bind the domain first (README, "Your own domain"), then set it here and run setup.ps1.
     CustomDomain        = ''
 
     # SMTP for account emails. The app does not start without EmailHost and EmailFromAddress.

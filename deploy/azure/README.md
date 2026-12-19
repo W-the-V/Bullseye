@@ -51,6 +51,35 @@ You need the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli
 
 8. Run **Deploy to Azure** from the Actions tab, or push to `main`.
 
+## Your own domain
+
+The default address, `bullseye.<random>.<region>.azurecontainerapps.io`, can't be changed. A subdomain you own, such as `bullseye.walterhills.dev`, gets a free certificate from Azure.
+
+1. Get the values for the DNS records:
+
+   ```powershell
+   az containerapp show -g bullseye-demo -n bullseye --query "{target:properties.configuration.ingress.fqdn, verification:properties.customDomainVerificationId}"
+   ```
+
+2. Where your domain's DNS is managed, add two records, using `bullseye` as the subdomain:
+
+   | Type | Name | Value |
+   | --- | --- | --- |
+   | CNAME | `bullseye` | the `target` from step 1 |
+   | TXT | `asuid.bullseye` | the `verification` from step 1 |
+
+3. Once they resolve (`nslookup bullseye.walterhills.dev`), add the domain and its certificate. The certificate takes a few minutes.
+
+   ```powershell
+   az containerapp hostname add -g bullseye-demo -n bullseye --hostname bullseye.walterhills.dev
+   ```
+
+   ```powershell
+   az containerapp hostname bind -g bullseye-demo -n bullseye --hostname bullseye.walterhills.dev --environment bullseye-env --validation-method CNAME
+   ```
+
+4. Set `CustomDomain = 'bullseye.walterhills.dev'` in `settings.psd1` and run `setup.ps1`. The app then accepts that name and uses it in email links. The old address keeps working.
+
 ## Later
 
 | To | Do |

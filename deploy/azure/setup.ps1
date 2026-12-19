@@ -167,9 +167,14 @@ function New-Probe([string]$Type, [string]$Path, [int]$Delay, [int]$Period, [int
 
 # Keep the image the workflow last deployed, so running this script does not roll the app back.
 $appId = "/subscriptions/$($s.SubscriptionId)/resourceGroups/$rg/providers/Microsoft.App/containerApps/$($s.ContainerAppName)"
+# Keep the custom domains bound to it too: this request replaces the whole ingress configuration.
 $image = $s.Image
+$customDomains = @()
 if (Test-AzResource containerapp show -g $rg -n $s.ContainerAppName) {
-    $image = Invoke-Az containerapp show -g $rg -n $s.ContainerAppName --query 'properties.template.containers[0].image' -o tsv
+    $existing = Invoke-Az containerapp show -g $rg -n $s.ContainerAppName -o json | Out-String | ConvertFrom-Json
+    $image = $existing.properties.template.containers[0].image
+    $bound = $existing.properties.configuration.ingress.PSObject.Properties['customDomains']
+    if ($bound -and $bound.Value) { $customDomains = @($bound.Value) }
 }
 
 $body = @{
@@ -178,7 +183,7 @@ $body = @{
         managedEnvironmentId = $environment.id
         configuration = @{
             activeRevisionsMode = 'Single'
-            ingress             = @{ external = $true; targetPort = 8080; transport = 'auto'; allowInsecure = $false }
+            ingress             = @{ external = $true; targetPort = 8080; transport = 'auto'; allowInsecure = $false; customDomains = $customDomains }
             secrets             = $secrets
             registries          = $registries
         }
