@@ -80,9 +80,9 @@ else {
 }
 # Newer Azure CLI versions take --database-name on "create" only for elastic clusters, so the database
 # is made on its own.
-if (-not (Test-AzResource postgres flexible-server db show -g $rg -s $s.PostgresServerName -d bullseye)) {
+if (-not (Test-AzResource postgres flexible-server db show --resource-group $rg --server-name $s.PostgresServerName --name bullseye)) {
     Write-Host "Creating database bullseye..."
-    Invoke-Az postgres flexible-server db create -g $rg -s $s.PostgresServerName -d bullseye --only-show-errors | Out-Null
+    Invoke-Az postgres flexible-server db create --resource-group $rg --server-name $s.PostgresServerName --name bullseye --only-show-errors | Out-Null
 }
 
 # Container Apps environment, with a Log Analytics workspace for the app's logs.
