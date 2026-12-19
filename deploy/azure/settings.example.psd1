@@ -30,14 +30,20 @@
     # Optional. Add the domain in the portal first (Container App > Custom domains), then set it here.
     CustomDomain        = ''
 
-    # SMTP for account emails. Demo visitors do not need it, people who sign up do.
-    # Brevo, Mailgun, Resend and Azure Communication Services all offer SMTP.
+    # SMTP for account emails. The app does not start without EmailHost and EmailFromAddress.
+    # setup-email.ps1 creates Azure Communication Services Email and fills these in for you.
+    # Or use another SMTP service, such as Brevo, Mailgun or Resend.
     EmailHost           = ''
     EmailPort           = 587
     EmailSecurity       = 'StartTls'         # StartTls for 587, Tls for 465
     EmailUserName       = ''
     EmailPassword       = ''
     EmailFromAddress    = ''
+
+    # Names for setup-email.ps1. Leave CommunicationServiceName blank to use <PostgresServerName>-mail,
+    # which is unique across Azure as it must be.
+    EmailServiceName         = 'bullseye-email'
+    CommunicationServiceName = ''
 
     # First admin, created at the first start. Afterwards clear AdminPassword and run setup again.
     # The admin must turn on two-step sign-in before the admin area opens.
